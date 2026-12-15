@@ -26,7 +26,9 @@
     <a-entity light="type: directional; intensity: 1.5" position="1 2 3"></a-entity>
 
     <a-entity mindar-image-target="targetIndex: 0">
-      <a-entity gltf-model="#bumi" position="0 0 0.3" scale="0.25 0.25 0.25"></a-entity>
+      <a-entity gltf-model="#bumi" position="0 0 0.3" scale="0.25 0.25 0.25"
+        animation="property: rotation; to: 0 360 0; dur: 8000; easing: linear; loop: true">
+      </a-entity>
     </a-entity>
   </a-scene>
 </body>
