@@ -35,9 +35,10 @@
 
     <a-entity mindar-image-target="targetIndex: 0">
       <a-entity id="sistem" position="0 0 0.15" rotation="90 0 0">
+        <!-- Referensi durasi rotasi awal (1x): sun=20000, mercury=14000, venus=15000, earth=8000, mars=8500, jupiter=4500, saturn=5500, uranus=7000, neptune=7500 -->
 
         <a-entity id="sun" gltf-model="#m-sun" scale="0.0078 0.0078 0.0078"
-          animation="property: rotation; to: 0 360 0; dur: 20000; easing: linear; loop: true"></a-entity>
+          animation="property: rotation; to: 0 360 0; dur: 13333; easing: linear; loop: true"></a-entity>
 
         <!-- Garis orbit -->
         <a-ring radius-inner="0.208" radius-outer="0.212" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
@@ -51,35 +52,35 @@
 
         <a-entity id="orbit-mercury">
           <a-entity id="mercury" gltf-model="#m-mercury" position="0.21 0 0" scale="0.0684 0.0684 0.0684"
-            animation="property: rotation; to: 0 360 0; dur: 14000; easing: linear; loop: true"></a-entity>
+            animation="property: rotation; to: 0 360 0; dur: 9333; easing: linear; loop: true"></a-entity>
         </a-entity>
         <a-entity id="orbit-venus">
           <a-entity id="venus" gltf-model="#m-venus" position="0.30 0 0" scale="0.0347 0.0347 0.0347"
-            animation="property: rotation; to: 0 -360 0; dur: 15000; easing: linear; loop: true"></a-entity>
+            animation="property: rotation; to: 0 -360 0; dur: 10000; easing: linear; loop: true"></a-entity>
         </a-entity>
         <a-entity id="orbit-earth">
           <a-entity id="earth" gltf-model="#m-earth" position="0.40 0 0" scale="0.035 0.035 0.035"
-            animation="property: rotation; to: 0 360 0; dur: 8000; easing: linear; loop: true"></a-entity>
+            animation="property: rotation; to: 0 360 0; dur: 5333; easing: linear; loop: true"></a-entity>
         </a-entity>
         <a-entity id="orbit-mars">
           <a-entity id="mars" gltf-model="#m-mars" position="0.49 0 0" scale="0.0547 0.0547 0.0547"
-            animation="property: rotation; to: 0 360 0; dur: 8500; easing: linear; loop: true"></a-entity>
+            animation="property: rotation; to: 0 360 0; dur: 5667; easing: linear; loop: true"></a-entity>
         </a-entity>
         <a-entity id="orbit-jupiter">
           <a-entity id="jupiter" gltf-model="#m-jupiter" position="0.63 0 0" scale="0.006 0.006 0.006"
-            animation="property: rotation; to: 0 360 0; dur: 4500; easing: linear; loop: true"></a-entity>
+            animation="property: rotation; to: 0 360 0; dur: 3000; easing: linear; loop: true"></a-entity>
         </a-entity>
         <a-entity id="orbit-saturn">
           <a-entity id="saturn" gltf-model="#m-saturn" position="0.87 0 0" scale="0.0066 0.0066 0.0066"
-            animation="property: rotation; to: 0 360 0; dur: 5500; easing: linear; loop: true"></a-entity>
+            animation="property: rotation; to: 0 360 0; dur: 3667; easing: linear; loop: true"></a-entity>
         </a-entity>
         <a-entity id="orbit-uranus">
           <a-entity id="uranus" gltf-model="#m-uranus" position="1.07 0 0" scale="0.01 0.01 0.01"
-            animation="property: rotation; to: 0 -360 0; dur: 7000; easing: linear; loop: true"></a-entity>
+            animation="property: rotation; to: 0 -360 0; dur: 4667; easing: linear; loop: true"></a-entity>
         </a-entity>
         <a-entity id="orbit-neptune">
           <a-entity id="neptune" gltf-model="#m-neptune" position="1.19 0 0" scale="0.0101 0.0101 0.0101"
-            animation="property: rotation; to: 0 360 0; dur: 7500; easing: linear; loop: true"></a-entity>
+            animation="property: rotation; to: 0 360 0; dur: 5000; easing: linear; loop: true"></a-entity>
         </a-entity>
 
       </a-entity>
