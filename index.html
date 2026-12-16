@@ -6,9 +6,25 @@
   <title>AR Tata Surya</title>
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <style>body { margin: 0; }</style>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    a-scene { position: relative; z-index: 0; }
+    #space-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: #000000 url('./Textures/space-bg.png') center / cover no-repeat;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #space-overlay.active {
+      opacity: 0.7;
+    }
+  </style>
 </head>
 <body>
+  <div id="space-overlay" aria-hidden="true"></div>
   <a-scene
     mindar-image="imageTargetSrc: ./Marker/targets.mind;"
     color-space="sRGB"
@@ -33,7 +49,7 @@
     <a-entity light="type: ambient; intensity: 1"></a-entity>
     <a-entity light="type: directional; intensity: 1.5" position="1 2 3"></a-entity>
 
-    <a-entity mindar-image-target="targetIndex: 0">
+    <a-entity id="marker-target" mindar-image-target="targetIndex: 0">
       <a-entity id="sistem" position="0 0 0.15" rotation="30 0 0">
         <!-- Referensi durasi rotasi awal (1x): sun=20000, mercury=14000, venus=15000, earth=8000, mars=8500, jupiter=4500, saturn=5500, uranus=7000, neptune=7500 -->
 
@@ -94,5 +110,18 @@
       </a-entity>
     </a-entity>
   </a-scene>
+
+  <script>
+    const markerTarget = document.getElementById('marker-target');
+    const spaceOverlay = document.getElementById('space-overlay');
+
+    markerTarget.addEventListener('targetFound', () => {
+      spaceOverlay.classList.add('active');
+    });
+
+    markerTarget.addEventListener('targetLost', () => {
+      spaceOverlay.classList.remove('active');
+    });
+  </script>
 </body>
 </html>
