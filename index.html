@@ -17,7 +17,15 @@
     device-orientation-permission-ui="enabled: false">
 
     <a-assets>
-      <a-asset-item id="bumi" src="./Models/Earth/earth.glb"></a-asset-item>
+      <a-asset-item id="m-sun" src="./Models/Sun/sun.glb"></a-asset-item>
+      <a-asset-item id="m-mercury" src="./Models/Mercury/mercury.glb"></a-asset-item>
+      <a-asset-item id="m-venus" src="./Models/Venus/venus.glb"></a-asset-item>
+      <a-asset-item id="m-earth" src="./Models/Earth/earth.glb"></a-asset-item>
+      <a-asset-item id="m-mars" src="./Models/Mars/mars.glb"></a-asset-item>
+      <a-asset-item id="m-jupiter" src="./Models/Jupiter/jupiter.glb"></a-asset-item>
+      <a-asset-item id="m-saturn" src="./Models/Saturn/saturn.glb"></a-asset-item>
+      <a-asset-item id="m-uranus" src="./Models/Uranus/uranus.glb"></a-asset-item>
+      <a-asset-item id="m-neptune" src="./Models/Neptune/neptune.glb"></a-asset-item>
     </a-assets>
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -26,8 +34,35 @@
     <a-entity light="type: directional; intensity: 1.5" position="1 2 3"></a-entity>
 
     <a-entity mindar-image-target="targetIndex: 0">
-      <a-entity gltf-model="#bumi" position="0 0 0.3" scale="0.25 0.25 0.25"
-        animation="property: rotation; to: 0 360 0; dur: 8000; easing: linear; loop: true">
+      <a-entity id="sistem" position="0 0 0.15" rotation="90 0 0">
+
+        <a-entity id="sun" gltf-model="#m-sun" scale="0.0078 0.0078 0.0078"></a-entity>
+
+        <a-entity id="orbit-mercury">
+          <a-entity id="mercury" gltf-model="#m-mercury" position="0.20 0 0" scale="0.0329 0.0329 0.0329"></a-entity>
+        </a-entity>
+        <a-entity id="orbit-venus">
+          <a-entity id="venus" gltf-model="#m-venus" position="0.27 0 0" scale="0.0205 0.0205 0.0205"></a-entity>
+        </a-entity>
+        <a-entity id="orbit-earth">
+          <a-entity id="earth" gltf-model="#m-earth" position="0.34 0 0" scale="0.02 0.02 0.02"></a-entity>
+        </a-entity>
+        <a-entity id="orbit-mars">
+          <a-entity id="mars" gltf-model="#m-mars" position="0.41 0 0" scale="0.0274 0.0274 0.0274"></a-entity>
+        </a-entity>
+        <a-entity id="orbit-jupiter">
+          <a-entity id="jupiter" gltf-model="#m-jupiter" position="0.55 0 0" scale="0.006 0.006 0.006"></a-entity>
+        </a-entity>
+        <a-entity id="orbit-saturn">
+          <a-entity id="saturn" gltf-model="#m-saturn" position="0.78 0 0" scale="0.0066 0.0066 0.0066"></a-entity>
+        </a-entity>
+        <a-entity id="orbit-uranus">
+          <a-entity id="uranus" gltf-model="#m-uranus" position="0.98 0 0" scale="0.01 0.01 0.01"></a-entity>
+        </a-entity>
+        <a-entity id="orbit-neptune">
+          <a-entity id="neptune" gltf-model="#m-neptune" position="1.12 0 0" scale="0.0101 0.0101 0.0101"></a-entity>
+        </a-entity>
+
       </a-entity>
     </a-entity>
   </a-scene>
