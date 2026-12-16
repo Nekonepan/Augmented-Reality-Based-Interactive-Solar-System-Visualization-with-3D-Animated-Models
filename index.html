@@ -21,12 +21,36 @@
     #space-overlay.active {
       opacity: 0.7;
     }
+    #tap-feedback {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 10;
+      pointer-events: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      color: #f8fafc;
+      font: 600 14px/1.3 system-ui, -apple-system, sans-serif;
+      letter-spacing: 0.2px;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #tap-feedback.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
   <div id="space-overlay" aria-hidden="true"></div>
+  <div id="tap-feedback" role="status" aria-live="polite"></div>
   <a-scene
     mindar-image="imageTargetSrc: ./Marker/targets.mind;"
+    cursor="rayOrigin: mouse; fuse: false"
+    raycaster="objects: .planet-hitbox"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
@@ -112,8 +136,90 @@
   </a-scene>
 
   <script>
+    const PLANETS = [
+      { id: 'sun', name: 'Matahari', hitboxRadius: 0.14 },
+      { id: 'mercury', name: 'Merkurius', hitboxRadius: 0.055 },
+      { id: 'venus', name: 'Venus', hitboxRadius: 0.06 },
+      { id: 'earth', name: 'Bumi', hitboxRadius: 0.065 },
+      { id: 'mars', name: 'Mars', hitboxRadius: 0.06 },
+      { id: 'jupiter', name: 'Jupiter', hitboxRadius: 0.085 },
+      { id: 'saturn', name: 'Saturnus', hitboxRadius: 0.105 },
+      { id: 'uranus', name: 'Uranus', hitboxRadius: 0.075 },
+      { id: 'neptune', name: 'Neptunus', hitboxRadius: 0.075 }
+    ];
+
+    const sceneEl = document.querySelector('a-scene');
     const markerTarget = document.getElementById('marker-target');
     const spaceOverlay = document.getElementById('space-overlay');
+    const tapFeedback = document.getElementById('tap-feedback');
+    const highlights = new Map();
+    let activePlanetId = null;
+
+    function getEntityScale(el) {
+      const raw = el.getAttribute('scale');
+      if (!raw) return 1;
+      if (typeof raw === 'string') return parseFloat(raw.trim().split(/\s+/)[0]) || 1;
+      return raw.x || 1;
+    }
+
+    function selectPlanet(id) {
+      if (activePlanetId && highlights.has(activePlanetId)) {
+        highlights.get(activePlanetId).setAttribute('visible', 'false');
+      }
+      activePlanetId = id;
+      const planet = PLANETS.find((p) => p.id === id);
+      if (!planet) return;
+
+      const highlightEl = highlights.get(id);
+      if (highlightEl) highlightEl.setAttribute('visible', 'true');
+
+      tapFeedback.textContent = `Dipilih: ${planet.name}`;
+      tapFeedback.classList.add('visible');
+    }
+
+    function refreshRaycaster() {
+      if (sceneEl.components && sceneEl.components.raycaster) {
+        sceneEl.components.raycaster.refreshObjects();
+      }
+    }
+
+    function setupPlanetHitboxes() {
+      PLANETS.forEach((planet) => {
+        const planetEl = document.getElementById(planet.id);
+        if (!planetEl || planetEl.querySelector('.planet-hitbox')) return;
+
+        const scale = getEntityScale(planetEl);
+        const localRadius = planet.hitboxRadius / scale;
+
+        const hitbox = document.createElement('a-sphere');
+        hitbox.classList.add('planet-hitbox');
+        hitbox.setAttribute('radius', localRadius.toFixed(3));
+        hitbox.setAttribute('segments-width', '16');
+        hitbox.setAttribute('segments-height', '12');
+        hitbox.setAttribute('material', 'opacity: 0; transparent: true; depthWrite: false');
+        hitbox.addEventListener('loaded', refreshRaycaster);
+        hitbox.addEventListener('click', () => selectPlanet(planet.id));
+
+        const highlight = document.createElement('a-sphere');
+        highlight.setAttribute('radius', (localRadius * 0.85).toFixed(3));
+        highlight.setAttribute('segments-width', '18');
+        highlight.setAttribute('segments-height', '14');
+        highlight.setAttribute('visible', 'false');
+        highlight.setAttribute('material', 'color: #7dd3fc; opacity: 0.28; shader: flat; transparent: true; depthWrite: false');
+
+        planetEl.appendChild(hitbox);
+        planetEl.appendChild(highlight);
+        highlights.set(planet.id, highlight);
+      });
+
+      refreshRaycaster();
+    }
+
+    if (sceneEl.hasLoaded) {
+      setupPlanetHitboxes();
+    } else {
+      sceneEl.addEventListener('loaded', setupPlanetHitboxes);
+    }
 
     markerTarget.addEventListener('targetFound', () => {
       spaceOverlay.classList.add('active');
@@ -121,6 +227,11 @@
 
     markerTarget.addEventListener('targetLost', () => {
       spaceOverlay.classList.remove('active');
+      tapFeedback.classList.remove('visible');
+      if (activePlanetId && highlights.has(activePlanetId)) {
+        highlights.get(activePlanetId).setAttribute('visible', 'false');
+        activePlanetId = null;
+      }
     });
   </script>
 </body>
