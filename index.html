@@ -6,8 +6,15 @@
   <title>AR Tata Surya</title>
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
-    body { margin: 0; overflow: hidden; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #f8fafc;
+    }
     a-scene { position: relative; z-index: 0; }
     #space-overlay {
       position: fixed;
@@ -21,32 +28,307 @@
     #space-overlay.active {
       opacity: 0.7;
     }
-    #tap-feedback {
+
+    #hud-top {
       position: fixed;
+      top: 12px;
       left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(10px);
+      transform: translateX(-50%);
       z-index: 10;
       pointer-events: none;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(186, 230, 253, 0.45);
-      color: #f8fafc;
-      font: 600 14px/1.3 system-ui, -apple-system, sans-serif;
-      letter-spacing: 0.2px;
-      opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      max-width: calc(100vw - 24px);
+      text-align: center;
     }
-    #tap-feedback.visible {
+    #hud-status {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      font-size: 13px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+    #hud-note {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.65);
+      color: #cbd5e1;
+      font-size: 11px;
+    }
+
+    #planet-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      gap: 6px;
+      max-width: calc(100vw - 20px);
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      backdrop-filter: blur(8px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    #planet-bar::-webkit-scrollbar { display: none; }
+    .planet-btn {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      font: 600 12px/1.2 inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .planet-btn:hover,
+    .planet-btn.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    #planet-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #planet-modal.open {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .modal-card {
+      width: min(880px, 94vw);
+      max-height: 88vh;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      overflow: hidden;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-viewer-wrap {
+      position: relative;
+      min-height: 240px;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 80%);
+      border-right: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      flex-direction: column;
+    }
+    #planet-viewer {
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      background: transparent;
+      --poster-color: transparent;
+    }
+    .viewer-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.75);
+      color: #cbd5e1;
+      font-size: 11px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .modal-info {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-badge {
+      display: inline-block;
+      margin-bottom: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+    .modal-subtitle {
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    #btn-close {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font: 600 13px/1.2 inherit;
+      cursor: pointer;
+    }
+    #btn-close:hover {
+      background: #0284c7;
+      border-color: #7dd3fc;
+    }
+    .modal-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stat-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .stat-label {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+    .stat-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .fun-fact {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 13px;
+      line-height: 1.45;
+      color: #bae6fd;
+    }
+    .modal-footnote {
+      margin-top: auto;
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 680px) {
+      .modal-card {
+        grid-template-columns: 1fr;
+        max-height: 90vh;
+      }
+      .modal-viewer-wrap {
+        min-height: 190px;
+        height: 210px;
+        border-right: none;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      #planet-viewer {
+        min-height: 190px;
+      }
+      .modal-title {
+        font-size: 20px;
+      }
     }
   </style>
 </head>
 <body>
   <div id="space-overlay" aria-hidden="true"></div>
-  <div id="tap-feedback" role="status" aria-live="polite"></div>
+
+  <div id="hud-top">
+    <div id="hud-status">Arahkan kamera ke marker Tata Surya</div>
+    <div id="hud-note">Ukuran dan jarak disesuaikan agar mudah dilihat</div>
+  </div>
+
+  <nav id="planet-bar" aria-label="Pintasan planet"></nav>
+
+  <div id="planet-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-viewer-wrap">
+        <model-viewer
+          id="planet-viewer"
+          camera-controls
+          auto-rotate
+          auto-rotate-delay="0"
+          rotation-per-second="24deg"
+          exposure="1.1"
+          shadow-intensity="0"
+          interaction-prompt="auto"
+          touch-action="pan-y"
+          alt="Model 3D">
+        </model-viewer>
+        <div class="viewer-hint">Geser untuk putar 3D • Cubit untuk zoom</div>
+      </div>
+      <div class="modal-info">
+        <div class="modal-header">
+          <div>
+            <span class="modal-badge" id="modal-category"></span>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <div class="modal-subtitle" id="modal-subtitle"></div>
+          </div>
+          <button type="button" id="btn-close">Kembali</button>
+        </div>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">Diameter Asli</span>
+            <span class="stat-value" id="stat-diameter"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Jarak dari Matahari</span>
+            <span class="stat-value" id="stat-distance"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Lama 1 Hari (Rotasi)</span>
+            <span class="stat-value" id="stat-rotation"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Lama 1 Tahun (Revolusi)</span>
+            <span class="stat-value" id="stat-orbit"></span>
+          </div>
+        </div>
+        <div class="fun-fact" id="modal-fact"></div>
+        <div class="modal-footnote">
+          Catatan: Ukuran dan jarak pada tampilan AR disesuaikan agar mudah dilihat. Tekstur planet bersumber dari Solar System Scope.
+        </div>
+      </div>
+    </div>
+  </div>
   <a-scene
     mindar-image="imageTargetSrc: ./Marker/targets.mind;"
     cursor="rayOrigin: mouse; fuse: false"
@@ -137,22 +419,145 @@
 
   <script>
     const PLANETS = [
-      { id: 'sun', name: 'Matahari', hitboxRadius: 0.14 },
-      { id: 'mercury', name: 'Merkurius', hitboxRadius: 0.055 },
-      { id: 'venus', name: 'Venus', hitboxRadius: 0.06 },
-      { id: 'earth', name: 'Bumi', hitboxRadius: 0.065 },
-      { id: 'mars', name: 'Mars', hitboxRadius: 0.06 },
-      { id: 'jupiter', name: 'Jupiter', hitboxRadius: 0.085 },
-      { id: 'saturn', name: 'Saturnus', hitboxRadius: 0.105 },
-      { id: 'uranus', name: 'Uranus', hitboxRadius: 0.075 },
-      { id: 'neptune', name: 'Neptunus', hitboxRadius: 0.075 }
+      {
+        id: 'sun',
+        name: 'Matahari',
+        enName: 'Sun',
+        category: 'Bintang Pusat Tata Surya',
+        model: './Models/Sun/sun.glb',
+        hitboxRadius: 0.14,
+        diameter: '1.392.700 km (~109× Bumi)',
+        distance: 'Pusat Tata Surya',
+        rotation: '±25 hari Bumi (di ekuator)',
+        orbit: '±230 juta tahun (keliling galaksi)',
+        desc: 'Matahari adalah bintang raksasa berupa bola gas sangat panas yang menjadi pusat tata surya. Cahaya dan panas Matahari memungkinkan kehidupan berlangsung di Bumi.',
+        fact: 'Fakta menarik: Matahari menyimpan sekitar 99,8% dari seluruh massa yang ada di tata surya!'
+      },
+      {
+        id: 'mercury',
+        name: 'Merkurius',
+        enName: 'Mercury',
+        category: 'Planet Batuan (Terestrial)',
+        model: './Models/Mercury/mercury.glb',
+        hitboxRadius: 0.055,
+        diameter: '4.879 km (~0,38× Bumi)',
+        distance: '57,9 juta km',
+        rotation: '58,6 hari Bumi',
+        orbit: '88 hari Bumi',
+        desc: 'Merkurius adalah planet terkecil sekaligus yang paling dekat dengan Matahari. Permukaannya berbatu dan penuh kawah akibat tumbukan meteorit.',
+        fact: 'Fakta menarik: Meskipun paling dekat Matahari, Merkurius bukan planet terpanas karena hampir tidak memiliki atmosfer untuk menahan panas.'
+      },
+      {
+        id: 'venus',
+        name: 'Venus',
+        enName: 'Venus',
+        category: 'Planet Batuan (Terestrial)',
+        model: './Models/Venus/venus.glb',
+        hitboxRadius: 0.06,
+        diameter: '12.104 km (~0,95× Bumi)',
+        distance: '108,2 juta km',
+        rotation: '243 hari Bumi (berlawanan arah)',
+        orbit: '225 hari Bumi',
+        desc: 'Venus sering disebut "Bintang Kejora" karena tampak sangat terang dari Bumi. Ukurannya hampir sama dengan Bumi, tetapi diselimuti awan tebal gas karbon dioksida.',
+        fact: 'Fakta menarik: Venus adalah planet terpanas (~465 °C) dan berputar berlawanan arah (retrograde) dibanding kebanyakan planet lain.'
+      },
+      {
+        id: 'earth',
+        name: 'Bumi',
+        enName: 'Earth',
+        category: 'Planet Batuan (Terestrial)',
+        model: './Models/Earth/earth.glb',
+        hitboxRadius: 0.065,
+        diameter: '12.742 km (1× Bumi)',
+        distance: '149,6 juta km',
+        rotation: '23 jam 56 menit',
+        orbit: '365,25 hari',
+        desc: 'Bumi adalah planet tempat kita tinggal dan satu-satunya planet yang diketahui memiliki kehidupan. Sekitar 71% permukaannya tertutup air laut.',
+        fact: 'Fakta menarik: Bumi berada di "zona layak huni" tata surya sehingga suhunya pas untuk menjaga air tetap berbentuk cair.'
+      },
+      {
+        id: 'mars',
+        name: 'Mars',
+        enName: 'Mars',
+        category: 'Planet Batuan (Terestrial)',
+        model: './Models/Mars/mars.glb',
+        hitboxRadius: 0.06,
+        diameter: '6.779 km (~0,53× Bumi)',
+        distance: '227,9 juta km',
+        rotation: '24 jam 37 menit',
+        orbit: '687 hari Bumi',
+        desc: 'Mars dijuluki "Planet Merah" karena permukaan tanahnya kaya akan besi oksida (karat). Planet ini memiliki gurun berbatu, lembah raksasa, dan lapisan es di kutubnya.',
+        fact: 'Fakta menarik: Olympus Mons di Mars adalah gunung berapi tertinggi di tata surya, tingginya hampir tiga kali Gunung Everest!'
+      },
+      {
+        id: 'jupiter',
+        name: 'Jupiter',
+        enName: 'Jupiter',
+        category: 'Planet Raksasa Gas',
+        model: './Models/Jupiter/jupiter.glb',
+        hitboxRadius: 0.085,
+        diameter: '139.820 km (~11× Bumi)',
+        distance: '778,5 juta km',
+        rotation: '9 jam 55 menit',
+        orbit: '11,9 tahun Bumi',
+        desc: 'Jupiter adalah planet terbesar di tata surya yang tersusun terutama dari gas hidrogen dan helium. Permukaannya tampak bergaris-garis karena sabuk awan raksasa.',
+        fact: 'Fakta menarik: Jupiter berputar paling cepat di antara semua planet dan memiliki Bintik Merah Raksasa, badai yang lebih besar daripada ukuran Bumi!'
+      },
+      {
+        id: 'saturn',
+        name: 'Saturnus',
+        enName: 'Saturn',
+        category: 'Planet Raksasa Gas',
+        model: './Models/Saturn/saturn.glb',
+        hitboxRadius: 0.105,
+        diameter: '116.460 km (~9,1× Bumi, tanpa cincin)',
+        distance: '1,43 miliar km',
+        rotation: '10 jam 33 menit',
+        orbit: '29,5 tahun Bumi',
+        desc: 'Saturnus terkenal dengan cincinnya yang sangat lebar dan indah. Cincin tersebut terbentuk dari miliaran bongkahan es, batu, dan debu yang mengitari planet.',
+        fact: 'Fakta menarik: Saturnus adalah satu-satunya planet yang massa jenis rata-ratanya lebih kecil daripada air!'
+      },
+      {
+        id: 'uranus',
+        name: 'Uranus',
+        enName: 'Uranus',
+        category: 'Planet Raksasa Es',
+        model: './Models/Uranus/uranus.glb',
+        hitboxRadius: 0.075,
+        diameter: '50.724 km (~4× Bumi)',
+        distance: '2,87 miliar km',
+        rotation: '17 jam 14 menit (berlawanan arah)',
+        orbit: '84 tahun Bumi',
+        desc: 'Uranus berwarna biru kehijauan pucat karena kandungan gas metana di atmosfernya. Bagian dalamnya terdiri atas campuran es air, amonia, dan metana.',
+        fact: 'Fakta menarik: Sumbu rotasi Uranus miring hampir 98°, sehingga terlihat seperti "menggelinding" miring saat mengorbit Matahari!'
+      },
+      {
+        id: 'neptune',
+        name: 'Neptunus',
+        enName: 'Neptune',
+        category: 'Planet Raksasa Es',
+        model: './Models/Neptune/neptune.glb',
+        hitboxRadius: 0.075,
+        diameter: '49.244 km (~3,9× Bumi)',
+        distance: '4,50 miliar km',
+        rotation: '16 jam 6 menit',
+        orbit: '164,8 tahun Bumi',
+        desc: 'Neptunus adalah planet terjauh dari Matahari yang berwarna biru tua dan sangat dingin. Atmosfernya memiliki badai dan sistem awan yang bergerak sangat cepat.',
+        fact: 'Fakta menarik: Angin di Neptunus adalah yang terkencang di tata surya, kecepatannya bisa menembus lebih dari 2.000 km/jam!'
+      }
     ];
 
     const sceneEl = document.querySelector('a-scene');
     const markerTarget = document.getElementById('marker-target');
     const spaceOverlay = document.getElementById('space-overlay');
-    const tapFeedback = document.getElementById('tap-feedback');
+    const hudStatus = document.getElementById('hud-status');
+    const planetBar = document.getElementById('planet-bar');
+    const planetModal = document.getElementById('planet-modal');
+    const planetViewer = document.getElementById('planet-viewer');
+    const btnClose = document.getElementById('btn-close');
+
     const highlights = new Map();
+    const buttons = new Map();
     let activePlanetId = null;
 
     function getEntityScale(el) {
@@ -162,19 +567,61 @@
       return raw.x || 1;
     }
 
-    function selectPlanet(id) {
+    function setHighlight(id) {
       if (activePlanetId && highlights.has(activePlanetId)) {
         highlights.get(activePlanetId).setAttribute('visible', 'false');
       }
+      if (activePlanetId && buttons.has(activePlanetId)) {
+        buttons.get(activePlanetId).classList.remove('active');
+      }
       activePlanetId = id;
+      if (id && highlights.has(id)) {
+        highlights.get(id).setAttribute('visible', 'true');
+      }
+      if (id && buttons.has(id)) {
+        buttons.get(id).classList.add('active');
+      }
+    }
+
+    function openPlanetModal(id) {
       const planet = PLANETS.find((p) => p.id === id);
       if (!planet) return;
 
-      const highlightEl = highlights.get(id);
-      if (highlightEl) highlightEl.setAttribute('visible', 'true');
+      setHighlight(id);
 
-      tapFeedback.textContent = `Dipilih: ${planet.name}`;
-      tapFeedback.classList.add('visible');
+      document.getElementById('modal-category').textContent = planet.category;
+      document.getElementById('modal-title').textContent = planet.name;
+      document.getElementById('modal-subtitle').textContent = planet.enName;
+      document.getElementById('modal-desc').textContent = planet.desc;
+      document.getElementById('stat-diameter').textContent = planet.diameter;
+      document.getElementById('stat-distance').textContent = planet.distance;
+      document.getElementById('stat-rotation').textContent = planet.rotation;
+      document.getElementById('stat-orbit').textContent = planet.orbit;
+      document.getElementById('modal-fact').textContent = planet.fact;
+
+      planetViewer.setAttribute('src', planet.model);
+      planetViewer.setAttribute('alt', `Model 3D ${planet.name}`);
+      planetViewer.cameraOrbit = '0deg 75deg auto';
+
+      planetModal.classList.add('open');
+    }
+
+    function closePlanetModal() {
+      planetModal.classList.remove('open');
+      planetViewer.removeAttribute('src');
+      setHighlight(null);
+    }
+
+    function setupShortcutBar() {
+      PLANETS.forEach((planet) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'planet-btn';
+        btn.textContent = planet.name;
+        btn.addEventListener('click', () => openPlanetModal(planet.id));
+        planetBar.appendChild(btn);
+        buttons.set(planet.id, btn);
+      });
     }
 
     function refreshRaycaster() {
@@ -198,7 +645,11 @@
         hitbox.setAttribute('segments-height', '12');
         hitbox.setAttribute('material', 'opacity: 0; transparent: true; depthWrite: false');
         hitbox.addEventListener('loaded', refreshRaycaster);
-        hitbox.addEventListener('click', () => selectPlanet(planet.id));
+        hitbox.addEventListener('click', () => {
+          if (!planetModal.classList.contains('open')) {
+            openPlanetModal(planet.id);
+          }
+        });
 
         const highlight = document.createElement('a-sphere');
         highlight.setAttribute('radius', (localRadius * 0.85).toFixed(3));
@@ -215,6 +666,18 @@
       refreshRaycaster();
     }
 
+    setupShortcutBar();
+
+    btnClose.addEventListener('click', closePlanetModal);
+    planetModal.addEventListener('click', (e) => {
+      if (e.target === planetModal) closePlanetModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && planetModal.classList.contains('open')) {
+        closePlanetModal();
+      }
+    });
+
     if (sceneEl.hasLoaded) {
       setupPlanetHitboxes();
     } else {
@@ -223,14 +686,14 @@
 
     markerTarget.addEventListener('targetFound', () => {
       spaceOverlay.classList.add('active');
+      hudStatus.textContent = 'Ketuk planet atau pilih tombol di bawah';
     });
 
     markerTarget.addEventListener('targetLost', () => {
       spaceOverlay.classList.remove('active');
-      tapFeedback.classList.remove('visible');
-      if (activePlanetId && highlights.has(activePlanetId)) {
-        highlights.get(activePlanetId).setAttribute('visible', 'false');
-        activePlanetId = null;
+      hudStatus.textContent = 'Arahkan kamera ke marker Tata Surya';
+      if (!planetModal.classList.contains('open')) {
+        setHighlight(null);
       }
     });
   </script>
