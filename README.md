@@ -1,104 +1,106 @@
-# AR Tata Surya
+# Solar System AR
 
-Jelajahi Matahari dan delapan planet melalui pengalaman augmented reality berbasis web. Arahkan kamera ke marker, amati model 3D yang mengorbit dan berotasi, lalu pilih planet untuk melihat model interaktif beserta fakta-fakta singkatnya.
+Explore the Sun and eight planets in a web-based augmented reality experience. Point your camera at the marker to see animated 3D models orbiting and rotating, then select a planet to view its interactive model and learn a few facts about it.
 
-Proyek ini dibuat sebagai aplikasi web statis: tidak memerlukan instalasi paket atau proses build. Tampilan halaman, gaya, data planet, dan logika interaksi dipisahkan agar lebih mudah dibaca dan dikembangkan.
+This is a static web application: it requires no package installation or build step. The page markup, styles, planet data, and interaction logic are separated to make the project easier to understand and extend.
 
-## Fitur
+## Features
 
-- Pelacakan marker gambar menggunakan MindAR.
-- Sistem tata surya 3D dengan animasi rotasi planet dan garis orbit.
-- Hitbox planet yang dapat dipilih melalui tampilan AR.
-- Pintasan planet di bagian bawah layar.
-- Panel informasi dengan deskripsi, diameter, jarak, lama rotasi, periode orbit, dan fakta menarik.
-- Model planet yang dapat diputar dan diperbesar di panel menggunakan `<model-viewer>`.
-- Antarmuka responsif untuk layar kecil dan besar.
+- Image-marker tracking powered by MindAR.
+- A 3D solar system with animated planetary rotation and orbit paths.
+- Selectable planet hitboxes in the AR scene.
+- A planet shortcut bar at the bottom of the screen.
+- An information panel with descriptions, diameters, distances, rotation periods, orbital periods, and fun facts.
+- Interactive planet models that can be rotated and zoomed in the panel using `<model-viewer>`.
+- Responsive interface for small and large screens.
 
-> **Catatan:** ukuran dan jarak objek dalam tampilan AR disesuaikan agar mudah dilihat; visualisasinya bukan model berskala astronomis.
+> **Note:** Object sizes and distances in the AR view are adjusted for visibility; the visualization is not astronomically to scale.
 
-## Teknologi
+## Technology
 
-- [A-Frame](https://aframe.io/) 1.4.2 — membangun scene dan objek 3D.
-- [MindAR](https://hiukim.github.io/mind-ar-js-doc/) 1.2.5 — pelacakan marker gambar.
-- [`<model-viewer>`](https://modelviewer.dev/) 3.5.0 — pratinjau model 3D interaktif.
-- HTML, CSS, dan JavaScript ES modules tanpa framework atau bundler.
+- [A-Frame](https://aframe.io/) 1.4.2 — 3D scenes and entities.
+- [MindAR](https://hiukim.github.io/mind-ar-js-doc/) 1.2.5 — image-marker tracking.
+- [`<model-viewer>`](https://modelviewer.dev/) 3.5.0 — interactive 3D model previews.
+- HTML, CSS, and JavaScript ES modules, with no framework or bundler.
 
-Library dimuat dari CDN, jadi koneksi internet diperlukan saat membuka aplikasi.
+Libraries are loaded from CDNs, so an internet connection is required when using the application.
 
-## Menjalankan proyek
+## Getting started
 
-Kamera hanya tersedia pada secure context: gunakan `localhost` saat pengembangan atau host aplikasi melalui HTTPS. Jangan membuka `index.html` langsung dengan skema `file://`, karena browser dapat memblokir ES modules dan akses kamera.
+Camera access requires a secure context: use `localhost` during development or serve the application over HTTPS. Do not open `index.html` directly with the `file://` scheme, as browsers may block ES modules and camera access.
 
-1. Pastikan Python 3 tersedia.
-2. Dari direktori proyek, jalankan server lokal:
+Use a modern browser with camera and WebGL support.
+
+1. Make sure Python 3 is installed.
+2. From the project directory, start a local server:
 
    ```bash
    python3 -m http.server 8000
    ```
 
-3. Buka <http://localhost:8000> di browser.
-4. Izinkan akses kamera ketika diminta, lalu arahkan kamera ke `Marker/marker.png` yang dicetak atau ditampilkan pada layar lain.
+3. Open <http://localhost:8000> in your browser.
+4. Grant camera access when prompted, then point the camera at `Marker/marker.png`, either printed or displayed on another screen.
 
-Untuk mencoba dari ponsel, gunakan alamat HTTPS yang dapat diakses perangkat tersebut. Alamat HTTP biasa pada jaringan lokal umumnya tidak memenuhi persyaratan secure context untuk kamera.
+To try the application on a phone, use an HTTPS address that the device can access. Plain HTTP on a local network generally does not meet the secure-context requirement for camera access.
 
-## Cara menggunakan
+## How to use
 
-1. Buka aplikasi dan izinkan penggunaan kamera.
-2. Arahkan kamera ke marker sampai sistem tata surya muncul.
-3. Ketuk model planet di scene atau pilih nama planet pada bilah pintasan.
-4. Baca informasi planet di panel. Putar model dengan menggeser dan perbesar dengan gestur cubit.
-5. Tutup panel dengan tombol **Kembali**, mengetuk area di luar panel, atau menekan `Escape`.
+1. Open the application and allow camera access.
+2. Point the camera at the marker until the solar system appears.
+3. Tap a planet in the scene or select its name from the shortcut bar.
+4. Read the planet information in the panel. Drag to rotate the model and pinch to zoom.
+5. Close the panel with **Kembali**, by tapping outside the panel, or by pressing `Escape`.
 
-## Struktur proyek
+## Project structure
 
 ```text
 .
-├── index.html                 # Markup halaman dan scene A-Frame
+├── index.html                 # Page markup and A-Frame scene
 ├── css/
-│   └── style.css              # Gaya dan tata letak responsif
+│   └── style.css              # Styles and responsive layout
 ├── js/
-│   ├── main.js                # Interaksi UI, hitbox, dan event AR
-│   └── planet-data.js         # Data planet dan path model
+│   ├── main.js                # UI interactions, hitboxes, and AR events
+│   └── planet-data.js         # Planet data and model paths
 ├── Marker/
-│   ├── marker.png             # Gambar referensi marker
-│   └── targets.mind           # Data target MindAR
-├── Models/                     # Model 3D GLB untuk scene dan panel
-├── Textures/                   # Tekstur planet dan latar ruang angkasa
-├── Blender-Assets/             # Berkas sumber Blender
+│   ├── marker.png             # Marker reference image
+│   └── targets.mind           # MindAR tracking data
+├── Models/                     # GLB models used in the scene and panel
+├── Textures/                   # Planet textures and space background
+├── Blender-Assets/             # Source Blender files
 ├── LICENSE
 └── README.md
 ```
 
-Model GLB, tekstur, dan berkas Blender dikelompokkan berdasarkan benda langit. Scene A-Frame tetap berada di `index.html`; data serta logika aplikasi berada di modul JavaScript terpisah.
+GLB models, textures, and Blender files are grouped by celestial body. The A-Frame scene remains in `index.html`; application data and interaction logic live in separate JavaScript modules.
 
-### Peran berkas utama
+### Key files
 
-- `index.html` memuat struktur UI, aset A-Frame, scene, dan entitas planet.
-- `css/style.css` mengatur HUD, bilah planet, panel informasi, dan tampilan seluler.
-- `js/planet-data.js` menyimpan nama, deskripsi, fakta, statistik, path model, dan ukuran hitbox setiap benda langit.
-- `js/main.js` membangun pintasan dan hitbox, mengisi panel informasi, serta merespons event marker ditemukan atau hilang.
-- `Marker/targets.mind` adalah target yang dimuat oleh MindAR. Scene saat ini menggunakan target bernomor indeks `0`.
+- `index.html` contains the UI structure, A-Frame assets, scene, and planet entities.
+- `css/style.css` styles the HUD, planet bar, information panel, and mobile layout.
+- `js/planet-data.js` stores each celestial body's name, description, facts, statistics, model path, and hitbox size.
+- `js/main.js` creates the shortcuts and hitboxes, fills the information panel, and handles marker-found and marker-lost events.
+- `Marker/targets.mind` is the target loaded by MindAR. The scene currently uses target index `0`.
 
-## Menambahkan atau mengganti planet
+## Adding or replacing a planet
 
-1. Simpan model GLB di `Models/<NamaPlanet>/<nama-file>.glb`.
-2. Daftarkan model tersebut sebagai `<a-asset-item>` di `<a-assets>` pada `index.html`.
-3. Tambahkan entitas planet di dalam scene A-Frame dengan `id` yang sama seperti `id` pada data planet. Atur orbit, posisi, skala, dan animasinya di sana.
-4. Tambahkan objek planet ke `PLANETS` di `js/planet-data.js`, termasuk path model, statistik, deskripsi, fakta, dan `hitboxRadius`.
-5. Pastikan huruf besar-kecil pada nama folder dan path sama persis. Path di server Linux peka huruf besar-kecil.
+1. Save the GLB model in `Models/<PlanetName>/<file-name>.glb`.
+2. Register it as an `<a-asset-item>` inside `<a-assets>` in `index.html`.
+3. Add a planet entity to the A-Frame scene with an `id` matching the planet's data `id`. Configure its orbit, position, scale, and animations there.
+4. Add a planet object to `PLANETS` in `js/planet-data.js`, including its model path, statistics, description, facts, and `hitboxRadius`.
+5. Match the exact capitalization of folder names and paths. Paths are case-sensitive on Linux servers.
 
-Pintasan dan hitbox dibuat dari `PLANETS`, tetapi objek visual dan orbitnya tetap perlu didefinisikan di scene A-Frame.
+Shortcuts and hitboxes are generated from `PLANETS`, but the visible model and its orbit must still be defined in the A-Frame scene.
 
-## Pemecahan masalah
+## Troubleshooting
 
-| Masalah | Yang perlu diperiksa |
+| Issue | What to check |
 | --- | --- |
-| Kamera tidak muncul | Berikan izin kamera, gunakan `localhost` atau HTTPS, dan tutup aplikasi lain yang sedang memakai kamera. |
-| Marker tidak terdeteksi | Pastikan marker terlihat utuh, cukup terang, tidak buram, dan sesuai dengan `Marker/targets.mind`. |
-| Model atau tekstur tidak tampil | Periksa path dan kapitalisasi nama berkas/folder; pastikan berkas aset tersedia. |
-| Modul JavaScript gagal dimuat | Jalankan aplikasi melalui server HTTP, bukan `file://`, dan periksa path pada tag `<script type="module">`. |
-| Library gagal dimuat | Pastikan perangkat memiliki koneksi internet karena library eksternal diambil dari CDN. |
+| The camera does not start | Grant camera permission, use `localhost` or HTTPS, and close other apps that may be using the camera. |
+| The marker is not detected | Keep the marker fully visible, well lit, and in focus; make sure it matches `Marker/targets.mind`. |
+| A model or texture is missing | Check the path and filename capitalization, and confirm the asset exists. |
+| A JavaScript module fails to load | Run the application through an HTTP server rather than `file://`, and verify the `<script type="module">` path. |
+| A library fails to load | Check the internet connection; external libraries are loaded from CDNs. |
 
-## Sumber aset dan lisensi
+## Assets and licensing
 
-Kode proyek menggunakan lisensi MIT; lihat [`LICENSE`](LICENSE). Antarmuka mencantumkan Solar System Scope sebagai sumber tekstur. Lisensi dan ketentuan penggunaan model, tekstur, marker, serta berkas aset pihak ketiga dapat berbeda dari lisensi kode, jadi periksa ketentuannya sebelum mendistribusikan ulang aset tersebut.
+The project code is licensed under the MIT License; see [`LICENSE`](LICENSE). The interface credits Solar System Scope as a texture source. Licenses and usage terms for third-party models, textures, marker files, and other assets may differ from the code license, so check their terms before redistributing those assets.
