@@ -12,7 +12,6 @@ const btnClose = document.getElementById('btn-close');
 const btnFullscreenViewer = document.getElementById('btn-fullscreen-viewer');
 const iconExpand = document.getElementById('icon-expand');
 const iconCollapse = document.getElementById('icon-collapse');
-const fullscreenLabel = document.getElementById('fullscreen-label');
 
 const highlights = new Map();
 const buttons = new Map();
@@ -182,13 +181,11 @@ function setHighlight(id) {
 }
 
 function setViewerFullscreen(enabled) {
+  const label = enabled ? 'Tampilkan deskripsi planet' : 'Layar penuh model 3D';
   planetModal.classList.toggle('fullscreen', enabled);
   btnFullscreenViewer.setAttribute('aria-pressed', String(enabled));
-  btnFullscreenViewer.setAttribute(
-    'aria-label',
-    enabled ? 'Tampilkan deskripsi planet' : 'Layar penuh model 3D'
-  );
-  fullscreenLabel.textContent = enabled ? 'Tampilkan Info' : 'Layar Penuh';
+  btnFullscreenViewer.setAttribute('aria-label', label);
+  btnFullscreenViewer.setAttribute('title', label);
   iconExpand.hidden = enabled;
   iconCollapse.hidden = !enabled;
   planetViewer.setAttribute('touch-action', enabled ? 'none' : 'pan-y');
