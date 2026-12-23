@@ -5,7 +5,8 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: #f8fafc;
 }
-a-scene { position: relative; z-index: 0; }
+a-scene { position: relative; z-index: 0; touch-action: none; }
+a-scene canvas { touch-action: none; }
 #space-overlay {
   position: fixed;
   inset: 0;
