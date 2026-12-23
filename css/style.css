@@ -199,10 +199,7 @@ a-scene canvas { touch-action: none; }
   height: 42px;
 }
 #planet-modal.fullscreen #btn-close {
-  top: max(14px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
-  width: 42px;
-  height: 42px;
+  display: none;
 }
 #planet-modal.fullscreen .viewer-hint {
   bottom: max(14px, env(safe-area-inset-bottom));
