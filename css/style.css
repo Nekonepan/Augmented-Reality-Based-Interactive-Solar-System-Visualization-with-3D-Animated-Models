@@ -109,9 +109,13 @@ a-scene canvas { touch-action: none; }
 }
 .modal-card {
   width: min(880px, 94vw);
-  max-height: 88vh;
+  height: calc(88vh - 32px);
+  height: min(calc(88vh - 32px), calc(88dvh - 32px));
+  max-height: calc(88vh - 32px);
+  max-height: min(calc(88vh - 32px), calc(88dvh - 32px));
   display: grid;
   grid-template-columns: 1fr 1.25fr;
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   border-radius: 18px;
   background: rgba(15, 23, 42, 0.96);
@@ -209,8 +213,10 @@ a-scene canvas { touch-action: none; }
   pointer-events: none;
 }
 .modal-info {
+  min-height: 0;
   padding: 18px 20px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -303,7 +309,11 @@ a-scene canvas { touch-action: none; }
 @media (max-width: 680px) {
   .modal-card {
     grid-template-columns: 1fr;
-    max-height: 90vh;
+    grid-template-rows: 210px minmax(0, 1fr);
+    height: calc(90vh - 32px);
+    height: min(calc(90vh - 32px), calc(90dvh - 32px));
+    max-height: calc(90vh - 32px);
+    max-height: min(calc(90vh - 32px), calc(90dvh - 32px));
   }
   #planet-modal:not(.fullscreen) .modal-viewer-wrap {
     min-height: 190px;
