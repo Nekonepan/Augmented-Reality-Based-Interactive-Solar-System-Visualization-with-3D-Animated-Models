@@ -8,6 +8,9 @@ const hudStatus = document.getElementById('hud-status');
 const planetBar = document.getElementById('planet-bar');
 const planetModal = document.getElementById('planet-modal');
 const planetViewer = document.getElementById('planet-viewer');
+const viewerLoadingStatus = document.getElementById('viewer-loading-status');
+const viewerLoadingMessage = document.getElementById('viewer-loading-message');
+const btnRetryModel = document.getElementById('btn-retry-model');
 const btnClose = document.getElementById('btn-close');
 const btnFullscreenViewer = document.getElementById('btn-fullscreen-viewer');
 const iconExpand = document.getElementById('icon-expand');
@@ -195,6 +198,31 @@ function setViewerFullscreen(enabled) {
   iconCollapse.hidden = !enabled;
 }
 
+function setViewerLoadState(state, message, canRetry = false) {
+  viewerLoadingStatus.dataset.state = state;
+  viewerLoadingMessage.textContent = message;
+  viewerLoadingStatus.hidden = state === 'ready';
+  btnRetryModel.hidden = !canRetry;
+}
+
+function loadPlanetModel(planet, retry = false) {
+  setViewerLoadState('loading', 'Memuat model 3D…');
+  const applySource = () => {
+    if (retry && (!planetModal.classList.contains('open') || activePlanetId !== planet.id)) return;
+    planetViewer.setAttribute('alt', `Model 3D ${planet.name}`);
+    planetViewer.setAttribute('src', planet.model);
+    planetViewer.cameraOrbit = '0deg 75deg auto';
+  };
+
+  if (retry) {
+    planetViewer.removeAttribute('src');
+    requestAnimationFrame(applySource);
+    return;
+  }
+
+  applySource();
+}
+
 function openPlanetModal(id) {
   const planet = PLANETS.find((p) => p.id === id);
   if (!planet) return;
@@ -212,17 +240,15 @@ function openPlanetModal(id) {
   document.getElementById('stat-orbit').textContent = planet.orbit;
   document.getElementById('modal-fact').textContent = planet.fact;
 
-  planetViewer.setAttribute('src', planet.model);
-  planetViewer.setAttribute('alt', `Model 3D ${planet.name}`);
-  planetViewer.cameraOrbit = '0deg 75deg auto';
-
   planetModal.classList.add('open');
+  loadPlanetModel(planet);
 }
 
 function closePlanetModal() {
   setViewerFullscreen(false);
   planetModal.classList.remove('open');
   planetViewer.removeAttribute('src');
+  setViewerLoadState('ready', '');
   setHighlight(null);
 }
 
@@ -286,6 +312,29 @@ setupShortcutBar();
 btnClose.addEventListener('click', closePlanetModal);
 btnFullscreenViewer.addEventListener('click', () => {
   setViewerFullscreen(!planetModal.classList.contains('fullscreen'));
+});
+btnRetryModel.addEventListener('click', () => {
+  const planet = PLANETS.find((item) => item.id === activePlanetId);
+  if (planet) loadPlanetModel(planet, true);
+});
+planetViewer.addEventListener('progress', (event) => {
+  if (event.detail.reason !== 'model-load' || viewerLoadingStatus.dataset.state !== 'loading') return;
+  const percentage = Math.round(event.detail.totalProgress * 100);
+  viewerLoadingMessage.textContent = `Memuat model 3D… ${percentage}%`;
+});
+planetViewer.addEventListener('load', () => {
+  if (planetModal.classList.contains('open')) setViewerLoadState('ready', '');
+});
+planetViewer.addEventListener('error', (event) => {
+  if (!planetModal.classList.contains('open')) return;
+  const isContextLost = event.detail?.type === 'webglcontextlost';
+  setViewerLoadState(
+    'error',
+    isContextLost
+      ? 'Tampilan 3D mengalami gangguan. Muat ulang halaman untuk mencoba kembali.'
+      : 'Model 3D gagal dimuat. Periksa koneksi internet lalu coba lagi.',
+    !isContextLost,
+  );
 });
 planetModal.addEventListener('click', (e) => {
   if (e.target === planetModal) closePlanetModal();
