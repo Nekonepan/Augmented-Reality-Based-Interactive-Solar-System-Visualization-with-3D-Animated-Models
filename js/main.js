@@ -188,7 +188,6 @@ function setViewerFullscreen(enabled) {
   btnFullscreenViewer.setAttribute('title', label);
   iconExpand.hidden = enabled;
   iconCollapse.hidden = !enabled;
-  planetViewer.setAttribute('touch-action', enabled ? 'none' : 'pan-y');
 }
 
 function openPlanetModal(id) {
