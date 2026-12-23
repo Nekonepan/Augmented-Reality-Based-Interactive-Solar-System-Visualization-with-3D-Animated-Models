@@ -9,6 +9,10 @@ const planetBar = document.getElementById('planet-bar');
 const planetModal = document.getElementById('planet-modal');
 const planetViewer = document.getElementById('planet-viewer');
 const btnClose = document.getElementById('btn-close');
+const btnFullscreenViewer = document.getElementById('btn-fullscreen-viewer');
+const iconExpand = document.getElementById('icon-expand');
+const iconCollapse = document.getElementById('icon-collapse');
+const fullscreenLabel = document.getElementById('fullscreen-label');
 
 const highlights = new Map();
 const buttons = new Map();
@@ -177,11 +181,25 @@ function setHighlight(id) {
   }
 }
 
+function setViewerFullscreen(enabled) {
+  planetModal.classList.toggle('fullscreen', enabled);
+  btnFullscreenViewer.setAttribute('aria-pressed', String(enabled));
+  btnFullscreenViewer.setAttribute(
+    'aria-label',
+    enabled ? 'Tampilkan deskripsi planet' : 'Layar penuh model 3D'
+  );
+  fullscreenLabel.textContent = enabled ? 'Tampilkan Info' : 'Layar Penuh';
+  iconExpand.hidden = enabled;
+  iconCollapse.hidden = !enabled;
+  planetViewer.setAttribute('touch-action', enabled ? 'none' : 'pan-y');
+}
+
 function openPlanetModal(id) {
   const planet = PLANETS.find((p) => p.id === id);
   if (!planet) return;
 
   setHighlight(id);
+  setViewerFullscreen(false);
 
   document.getElementById('modal-category').textContent = planet.category;
   document.getElementById('modal-title').textContent = planet.name;
@@ -201,6 +219,7 @@ function openPlanetModal(id) {
 }
 
 function closePlanetModal() {
+  setViewerFullscreen(false);
   planetModal.classList.remove('open');
   planetViewer.removeAttribute('src');
   setHighlight(null);
@@ -264,12 +283,19 @@ function setupPlanetHitboxes() {
 setupShortcutBar();
 
 btnClose.addEventListener('click', closePlanetModal);
+btnFullscreenViewer.addEventListener('click', () => {
+  setViewerFullscreen(!planetModal.classList.contains('fullscreen'));
+});
 planetModal.addEventListener('click', (e) => {
   if (e.target === planetModal) closePlanetModal();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && planetModal.classList.contains('open')) {
-    closePlanetModal();
+    if (planetModal.classList.contains('fullscreen')) {
+      setViewerFullscreen(false);
+    } else {
+      closePlanetModal();
+    }
   }
 });
 

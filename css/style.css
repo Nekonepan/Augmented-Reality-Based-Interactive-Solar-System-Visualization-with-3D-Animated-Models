@@ -133,6 +133,67 @@ a-scene canvas { touch-action: none; }
   background: transparent;
   --poster-color: transparent;
 }
+#btn-fullscreen-viewer {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.82);
+  color: #f1f5f9;
+  font: 600 12px/1.2 inherit;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+#btn-fullscreen-viewer:hover {
+  background: #0284c7;
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+#btn-fullscreen-viewer svg[hidden] {
+  display: none;
+}
+#planet-modal.fullscreen {
+  padding: 0;
+  background: #020617;
+}
+#planet-modal.fullscreen .modal-card {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  grid-template-columns: 1fr;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+#planet-modal.fullscreen .modal-viewer-wrap {
+  height: 100%;
+  min-height: 100%;
+  border-right: none;
+  border-bottom: none;
+}
+#planet-modal.fullscreen #planet-viewer {
+  min-height: 100%;
+}
+#planet-modal.fullscreen .modal-info {
+  display: none;
+}
+#planet-modal.fullscreen #btn-fullscreen-viewer {
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  padding: 8px 14px;
+  font-size: 13px;
+}
+#planet-modal.fullscreen .viewer-hint {
+  bottom: max(14px, env(safe-area-inset-bottom));
+}
 .viewer-hint {
   position: absolute;
   left: 50%;
@@ -243,13 +304,13 @@ a-scene canvas { touch-action: none; }
     grid-template-columns: 1fr;
     max-height: 90vh;
   }
-  .modal-viewer-wrap {
+  #planet-modal:not(.fullscreen) .modal-viewer-wrap {
     min-height: 190px;
     height: 210px;
     border-right: none;
     border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   }
-  #planet-viewer {
+  #planet-modal:not(.fullscreen) #planet-viewer {
     min-height: 190px;
   }
   .modal-title {
