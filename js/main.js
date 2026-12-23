@@ -14,57 +14,100 @@ const highlights = new Map();
 const buttons = new Map();
 let activePlanetId = null;
 
-// Pivot rotasi tata surya di #sistem (pusatnya tepat di posisi Matahari: 0, 0, 0)
+// Pivot rotasi & zoom tata surya di #sistem (pusatnya tepat di posisi Matahari: 0, 0, 0)
 const ROTATE_SPEED = 0.4; // derajat per piksel geser
 const DRAG_THRESHOLD = 8; // px sebelum dianggap gesture putar (bukan ketuk)
 const MIN_TILT_X = -85;
 const MAX_TILT_X = 90;
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 2.5;
+const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 
 let isTargetVisible = false;
 let rotX = 30;
 let rotY = 0;
-let activePointerId = null;
+let zoomScale = 1;
+const activePointers = new Map();
 let startX = 0;
 let startY = 0;
 let lastX = 0;
 let lastY = 0;
 let isDragging = false;
-let lastDragEndAt = 0;
+let isPinching = false;
+let lastPinchDistance = 0;
+let lastGestureEndAt = 0;
 
-function applySystemRotation() {
+function applySystemTransform() {
   if (!sistemEl || !sistemEl.object3D) return;
   const degToRad = Math.PI / 180;
   sistemEl.object3D.rotation.order = 'XYZ';
   sistemEl.object3D.rotation.set(rotX * degToRad, rotY * degToRad, 0);
+  sistemEl.object3D.scale.set(zoomScale, zoomScale, zoomScale);
 }
 
-function setupSystemRotation() {
-  const canvas = sceneEl.canvas;
-  if (!canvas || canvas.dataset.rotateReady) return;
-  canvas.dataset.rotateReady = 'true';
+function getPinchDistance() {
+  const pts = Array.from(activePointers.values());
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+}
 
-  applySystemRotation();
+function resetGestures() {
+  activePointers.clear();
+  isDragging = false;
+  isPinching = false;
+  lastPinchDistance = 0;
+}
+
+function setupSystemControls() {
+  const canvas = sceneEl.canvas;
+  if (!canvas || canvas.dataset.controlsReady) return;
+  canvas.dataset.controlsReady = 'true';
+
+  applySystemTransform();
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!isTargetVisible || planetModal.classList.contains('open')) return;
-    if (e.isPrimary === false) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-    activePointerId = e.pointerId;
-    startX = e.clientX;
-    startY = e.clientY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    isDragging = false;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 1) {
+      startX = e.clientX;
+      startY = e.clientY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      isDragging = false;
+      isPinching = false;
+      lastPinchDistance = 0;
+    } else if (activePointers.size >= 2) {
+      isDragging = false;
+      isPinching = true;
+      lastPinchDistance = getPinchDistance();
+    }
   });
 
   window.addEventListener('pointermove', (e) => {
-    if (activePointerId === null || e.pointerId !== activePointerId) return;
+    if (!activePointers.has(e.pointerId)) return;
     if (!isTargetVisible || planetModal.classList.contains('open')) {
-      activePointerId = null;
-      isDragging = false;
+      resetGestures();
       return;
     }
+
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size >= 2) {
+      const dist = getPinchDistance();
+      if (lastPinchDistance > 0 && dist > 0) {
+        const ratio = dist / lastPinchDistance;
+        zoomScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomScale * ratio));
+        applySystemTransform();
+      }
+      lastPinchDistance = dist;
+      isPinching = true;
+      return;
+    }
+
+    if (isPinching) return;
 
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
@@ -79,20 +122,36 @@ function setupSystemRotation() {
 
     rotY += dx * ROTATE_SPEED;
     rotX = Math.max(MIN_TILT_X, Math.min(MAX_TILT_X, rotX + dy * ROTATE_SPEED));
-    applySystemRotation();
+    applySystemTransform();
   });
 
-  const endDrag = (e) => {
-    if (activePointerId === null || e.pointerId !== activePointerId) return;
-    if (isDragging) {
-      lastDragEndAt = performance.now();
+  const endPointer = (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+
+    if (activePointers.size < 2) {
+      lastPinchDistance = 0;
     }
-    activePointerId = null;
-    isDragging = false;
+
+    if (activePointers.size === 0) {
+      if (isDragging || isPinching) {
+        lastGestureEndAt = performance.now();
+      }
+      isDragging = false;
+      isPinching = false;
+    }
   };
 
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', (e) => {
+    if (!isTargetVisible || planetModal.classList.contains('open')) return;
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * WHEEL_ZOOM_SENSITIVITY);
+    zoomScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomScale * factor));
+    applySystemTransform();
+  }, { passive: false });
 }
 
 function getEntityScale(el) {
@@ -181,7 +240,7 @@ function setupPlanetHitboxes() {
     hitbox.setAttribute('material', 'opacity: 0; transparent: true; depthWrite: false');
     hitbox.addEventListener('loaded', refreshRaycaster);
     hitbox.addEventListener('click', () => {
-      if (isDragging || performance.now() - lastDragEndAt < 250) return;
+      if (isDragging || isPinching || performance.now() - lastGestureEndAt < 250) return;
       if (!planetModal.classList.contains('open')) {
         openPlanetModal(planet.id);
       }
@@ -216,27 +275,26 @@ document.addEventListener('keydown', (e) => {
 
 if (sceneEl.hasLoaded) {
   setupPlanetHitboxes();
-  setupSystemRotation();
+  setupSystemControls();
 } else {
   sceneEl.addEventListener('loaded', () => {
     setupPlanetHitboxes();
-    setupSystemRotation();
+    setupSystemControls();
   });
 }
 if (!sceneEl.canvas) {
-  sceneEl.addEventListener('renderstart', setupSystemRotation, { once: true });
+  sceneEl.addEventListener('renderstart', setupSystemControls, { once: true });
 }
 
 markerTarget.addEventListener('targetFound', () => {
   isTargetVisible = true;
   spaceOverlay.classList.add('active');
-  hudStatus.textContent = 'Geser untuk putar • Ketuk planet atau pilih tombol';
+  hudStatus.textContent = 'Geser putar • Cubit zoom • Ketuk planet';
 });
 
 markerTarget.addEventListener('targetLost', () => {
   isTargetVisible = false;
-  activePointerId = null;
-  isDragging = false;
+  resetGestures();
   spaceOverlay.classList.remove('active');
   hudStatus.textContent = 'Arahkan kamera ke marker Tata Surya';
   if (!planetModal.classList.contains('open')) {
