@@ -43,6 +43,16 @@ a-scene canvas { touch-action: none; }
   font-weight: 600;
   backdrop-filter: blur(6px);
 }
+#hud-status[data-state="scanning"] {
+  border-color: rgba(250, 204, 21, 0.5);
+}
+#hud-status[data-state="tracking"] {
+  border-color: rgba(74, 222, 128, 0.55);
+}
+#hud-status[data-state="error"] {
+  border-color: rgba(248, 113, 113, 0.65);
+  background: rgba(69, 10, 10, 0.9);
+}
 #hud-note {
   padding: 3px 10px;
   border-radius: 999px;

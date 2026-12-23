@@ -48,6 +48,11 @@ function applySystemTransform() {
   sistemEl.object3D.scale.set(zoomScale, zoomScale, zoomScale);
 }
 
+function setArStatus(state, message) {
+  hudStatus.dataset.state = state;
+  hudStatus.textContent = message;
+}
+
 function getPinchDistance() {
   const pts = Array.from(activePointers.values());
   if (pts.length < 2) return 0;
@@ -308,17 +313,27 @@ if (!sceneEl.canvas) {
   sceneEl.addEventListener('renderstart', setupSystemControls, { once: true });
 }
 
+sceneEl.addEventListener('arReady', () => {
+  setArStatus('scanning', 'Kamera aktif — arahkan ke marker Tata Surya');
+});
+
+sceneEl.addEventListener('arError', () => {
+  isTargetVisible = false;
+  resetGestures();
+  setArStatus('error', 'Kamera tidak tersedia — izinkan akses kamera lalu muat ulang');
+});
+
 markerTarget.addEventListener('targetFound', () => {
   isTargetVisible = true;
   spaceOverlay.classList.add('active');
-  hudStatus.textContent = 'Geser putar • Cubit zoom • Ketuk planet';
+  setArStatus('tracking', 'Marker terdeteksi • Geser putar • Cubit zoom • Ketuk planet');
 });
 
 markerTarget.addEventListener('targetLost', () => {
   isTargetVisible = false;
   resetGestures();
   spaceOverlay.classList.remove('active');
-  hudStatus.textContent = 'Arahkan kamera ke marker Tata Surya';
+  setArStatus('scanning', 'Marker hilang — arahkan kamera kembali ke marker Tata Surya');
   if (!planetModal.classList.contains('open')) {
     setHighlight(null);
   }
