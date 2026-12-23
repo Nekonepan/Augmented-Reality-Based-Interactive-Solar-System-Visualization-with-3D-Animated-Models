@@ -140,7 +140,7 @@ a-scene canvas { touch-action: none; }
 #btn-fullscreen-viewer {
   position: absolute;
   top: 10px;
-  right: 10px;
+  left: 10px;
   z-index: 2;
   width: 36px;
   height: 36px;
@@ -194,6 +194,12 @@ a-scene canvas { touch-action: none; }
 }
 #planet-modal.fullscreen #btn-fullscreen-viewer {
   top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  width: 42px;
+  height: 42px;
+}
+#planet-modal.fullscreen #btn-close {
+  top: max(14px, env(safe-area-inset-top));
   right: max(14px, env(safe-area-inset-right));
   width: 42px;
   height: 42px;
@@ -215,7 +221,6 @@ a-scene canvas { touch-action: none; }
   pointer-events: none;
 }
 .modal-info {
-  position: relative;
   min-height: 0;
   padding: 18px 20px;
   overflow-y: auto;
@@ -229,7 +234,6 @@ a-scene canvas { touch-action: none; }
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding-right: 42px;
 }
 .modal-badge {
   display: inline-block;
