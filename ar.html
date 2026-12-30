@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AR Tata Surya — Mode AR</title>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="space-overlay" aria-hidden="true"></div>
+
+  <a href="./index.html" id="btn-home" title="Kembali ke beranda" aria-label="Kembali ke beranda">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5"></path>
+      <path d="m12 19-7-7 7-7"></path>
+    </svg>
+    <span>Beranda</span>
+  </a>
+
+  <div id="hud-top">
+    <div id="hud-status" data-state="loading" role="status" aria-live="polite">Menyiapkan kamera AR…</div>
+    <div id="hud-note">Pastikan marker Tata Surya terlihat jelas dan mendapat cukup cahaya</div>
+  </div>
+
+  <nav id="planet-bar" aria-label="Pintasan planet"></nav>
+
+  <div id="planet-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-viewer-wrap">
+        <model-viewer
+          id="planet-viewer"
+          camera-controls
+          disable-pan
+          auto-rotate
+          auto-rotate-delay="0"
+          rotation-per-second="24deg"
+          exposure="1.1"
+          shadow-intensity="0"
+          interaction-prompt="auto"
+          touch-action="none"
+          alt="Model 3D">
+        </model-viewer>
+        <div id="viewer-loading-status" class="viewer-loading-status" role="status" aria-live="polite" hidden>
+          <span class="viewer-loading-spinner" aria-hidden="true"></span>
+          <span id="viewer-loading-message">Memuat model 3D…</span>
+          <button type="button" id="btn-retry-model" hidden>Coba lagi</button>
+        </div>
+        <button type="button" id="btn-close" title="Kembali" aria-label="Kembali">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m12 19-7-7 7-7"></path>
+          </svg>
+        </button>
+        <button type="button" id="btn-fullscreen-viewer" title="Layar penuh model 3D" aria-label="Layar penuh model 3D" aria-pressed="false">
+          <svg id="icon-expand" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="icon-collapse" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+        <div class="viewer-hint">Geser untuk putar 3D • Cubit untuk zoom</div>
+      </div>
+      <div class="modal-info">
+        <div class="modal-header">
+          <span class="modal-badge" id="modal-category"></span>
+          <h2 class="modal-title" id="modal-title"></h2>
+          <div class="modal-subtitle" id="modal-subtitle"></div>
+        </div>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">Diameter Asli</span>
+            <span class="stat-value" id="stat-diameter"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Jarak dari Matahari</span>
+            <span class="stat-value" id="stat-distance"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Lama 1 Hari (Rotasi)</span>
+            <span class="stat-value" id="stat-rotation"></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Lama 1 Tahun (Revolusi)</span>
+            <span class="stat-value" id="stat-orbit"></span>
+          </div>
+        </div>
+        <div class="fun-fact" id="modal-fact"></div>
+        <div class="modal-footnote">
+          Catatan: Ukuran dan jarak pada tampilan AR disesuaikan agar mudah dilihat. Tekstur planet bersumber dari Solar System Scope.
+        </div>
+      </div>
+    </div>
+  </div>
+  <a-scene
+    mindar-image="imageTargetSrc: ./Marker/targets.mind;"
+    cursor="rayOrigin: mouse; fuse: false"
+    raycaster="objects: .planet-hitbox; far: 100000"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+      <a-asset-item id="m-sun" src="./Models/Sun/sun.glb"></a-asset-item>
+      <a-asset-item id="m-mercury" src="./Models/Mercury/mercury.glb"></a-asset-item>
+      <a-asset-item id="m-venus" src="./Models/Venus/venus.glb"></a-asset-item>
+      <a-asset-item id="m-earth" src="./Models/Earth/earth.glb"></a-asset-item>
+      <a-asset-item id="m-mars" src="./Models/Mars/mars.glb"></a-asset-item>
+      <a-asset-item id="m-jupiter" src="./Models/Jupiter/jupiter.glb"></a-asset-item>
+      <a-asset-item id="m-saturn" src="./Models/Saturn/saturn.glb"></a-asset-item>
+      <a-asset-item id="m-uranus" src="./Models/Uranus/uranus.glb"></a-asset-item>
+      <a-asset-item id="m-neptune" src="./Models/Neptune/neptune.glb"></a-asset-item>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity light="type: ambient; intensity: 1"></a-entity>
+    <a-entity light="type: directional; intensity: 1.5" position="1 2 3"></a-entity>
+
+    <a-entity id="marker-target" mindar-image-target="targetIndex: 0">
+      <a-entity id="sistem" position="0 0 0.15" rotation="30 0 0">
+        <!-- Referensi durasi rotasi awal (1x): sun=20000, mercury=14000, venus=15000, earth=8000, mars=8500, jupiter=4500, saturn=5500, uranus=7000, neptune=7500 -->
+
+        <a-entity id="sun" gltf-model="#m-sun" scale="0.0078 0.0078 0.0078"
+          animation="property: rotation; to: 0 360 0; dur: 13333; easing: linear; loop: true"></a-entity>
+
+        <!-- Garis orbit -->
+        <a-ring radius-inner="0.208" radius-outer="0.212" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
+        <a-ring radius-inner="0.298" radius-outer="0.302" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
+        <a-ring radius-inner="0.398" radius-outer="0.402" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
+        <a-ring radius-inner="0.488" radius-outer="0.492" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
+        <a-ring radius-inner="0.628" radius-outer="0.632" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
+        <a-ring radius-inner="0.868" radius-outer="0.872" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
+        <a-ring radius-inner="1.068" radius-outer="1.072" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
+        <a-ring radius-inner="1.188" radius-outer="1.192" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
+
+        <a-entity
+          animation="property: rotation; from: 0 25 0; to: 0 385 0; dur: 18000; easing: linear; loop: true">
+          <a-entity id="mercury" gltf-model="#m-mercury" position="0.21 0 0" scale="0.0684 0.0684 0.0684"
+            animation="property: rotation; to: 0 360 0; dur: 9333; easing: linear; loop: true"></a-entity>
+        </a-entity>
+        <a-entity
+          animation="property: rotation; from: 0 135 0; to: 0 495 0; dur: 26000; easing: linear; loop: true">
+          <a-entity id="venus" gltf-model="#m-venus" position="0.30 0 0" scale="0.0347 0.0347 0.0347"
+            animation="property: rotation; to: 0 -360 0; dur: 10000; easing: linear; loop: true"></a-entity>
+        </a-entity>
+        <a-entity
+          animation="property: rotation; from: 0 230 0; to: 0 590 0; dur: 36000; easing: linear; loop: true">
+          <a-entity id="earth" gltf-model="#m-earth" position="0.40 0 0" scale="0.035 0.035 0.035"
+            animation="property: rotation; to: 0 360 0; dur: 5333; easing: linear; loop: true"></a-entity>
+        </a-entity>
+        <a-entity
+          animation="property: rotation; from: 0 320 0; to: 0 680 0; dur: 48000; easing: linear; loop: true">
+          <a-entity id="mars" gltf-model="#m-mars" position="0.49 0 0" scale="0.0547 0.0547 0.0547"
+            animation="property: rotation; to: 0 360 0; dur: 5667; easing: linear; loop: true"></a-entity>
+        </a-entity>
+        <a-entity
+          animation="property: rotation; from: 0 70 0; to: 0 430 0; dur: 68000; easing: linear; loop: true">
+          <a-entity id="jupiter" gltf-model="#m-jupiter" position="0.63 0 0" scale="0.006 0.006 0.006"
+            animation="property: rotation; to: 0 360 0; dur: 3000; easing: linear; loop: true"></a-entity>
+        </a-entity>
+        <a-entity
+          animation="property: rotation; from: 0 195 0; to: 0 555 0; dur: 90000; easing: linear; loop: true">
+          <a-entity id="saturn" gltf-model="#m-saturn" position="0.87 0 0" scale="0.0066 0.0066 0.0066"
+            animation="property: rotation; to: 0 360 0; dur: 3667; easing: linear; loop: true"></a-entity>
+        </a-entity>
+        <a-entity
+          animation="property: rotation; from: 0 305 0; to: 0 665 0; dur: 115000; easing: linear; loop: true">
+          <a-entity id="uranus" gltf-model="#m-uranus" position="1.07 0 0" scale="0.01 0.01 0.01"
+            animation="property: rotation; to: 0 -360 0; dur: 4667; easing: linear; loop: true"></a-entity>
+        </a-entity>
+        <a-entity
+          animation="property: rotation; from: 0 110 0; to: 0 470 0; dur: 140000; easing: linear; loop: true">
+          <a-entity id="neptune" gltf-model="#m-neptune" position="1.19 0 0" scale="0.0101 0.0101 0.0101"
+            animation="property: rotation; to: 0 360 0; dur: 5000; easing: linear; loop: true"></a-entity>
+        </a-entity>
+
+      </a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

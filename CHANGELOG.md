@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Dual-theme minimalist landing page / dashboard (`index.html`, `css/landing.css`, `js/landing.js`) with light/dark mode toggle, ambient animations, animated CSS solar system orrery, scroll-reveal transitions, project overview/purpose/features/usage guide, filterable 9-body catalog powered by `js/planet-data.js`, quick-info modal, and downloadable/zoomable marker preview.
+- Back-to-home button (`#btn-home`) on the AR scene page and `?planet=<id>` query parameter support to open a specific planet's 3D modal directly in AR mode.
 - Drag-to-rotate interaction around the Sun pivot (`#sistem`) for the AR solar system scene (`ROTATE_SPEED`, `MIN_TILT_X` / `MAX_TILT_X` clamping, and drag-vs-tap threshold).
 - Two-finger pinch zoom and mouse wheel zoom around the Sun pivot (`MIN_ZOOM` `0.5` to `MAX_ZOOM` `2.5`).
 - Fullscreen toggle button (`#btn-fullscreen-viewer`) for the 3D planet viewer modal, with `Escape` key exit support.
@@ -16,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Moved the AR scene entry point from `index.html` to `ar.html` so camera permissions and A-Frame/MindAR CDN libraries load only when users enter AR mode.
 - Enabled drag rotation (`camera-controls`) and disabled camera panning (`disable-pan`) in `<model-viewer>`.
 - Repositioned modal controls to the viewer corners (fullscreen toggle at top-left, back button at top-right) and hid the back button while in fullscreen mode.
 - Made the planet information panel (`.modal-info`) independently scrollable and fixed `<model-viewer>` sizing in fullscreen mode.

@@ -1,187 +1,553 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AR Tata Surya</title>
-  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <link rel="stylesheet" href="./css/style.css">
+  <title>AR Tata Surya — Jelajahi Tata Surya dalam Augmented Reality</title>
+  <meta name="description" content="Visualisasi interaktif Tata Surya berbasis WebAR dengan model 3D animasi, katalog planet edukatif, dan panduan penggunaan langsung di browser.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('solar-ar-theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./css/landing.css">
 </head>
 <body>
-  <div id="space-overlay" aria-hidden="true"></div>
-
-  <div id="hud-top">
-    <div id="hud-status" data-state="loading" role="status" aria-live="polite">Menyiapkan kamera AR…</div>
-    <div id="hud-note">Pastikan marker Tata Surya terlihat jelas dan mendapat cukup cahaya</div>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-sky"></div>
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-amber"></div>
+    <div class="ambient-stars"></div>
   </div>
 
-  <nav id="planet-bar" aria-label="Pintasan planet"></nav>
+  <header class="site-nav" id="site-nav">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="container nav-inner">
+      <a href="#beranda" class="brand" aria-label="AR Tata Surya — ke atas">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4" fill="currentColor" class="brand-sun"></circle>
+            <ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.6"></ellipse>
+            <circle cx="19.6" cy="8.5" r="1.8" fill="currentColor" class="brand-planet"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">AR Tata Surya</span>
+      </a>
 
-  <div id="planet-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div class="modal-viewer-wrap">
-        <model-viewer
-          id="planet-viewer"
-          camera-controls
-          disable-pan
-          auto-rotate
-          auto-rotate-delay="0"
-          rotation-per-second="24deg"
-          exposure="1.1"
-          shadow-intensity="0"
-          interaction-prompt="auto"
-          touch-action="none"
-          alt="Model 3D">
-        </model-viewer>
-        <div id="viewer-loading-status" class="viewer-loading-status" role="status" aria-live="polite" hidden>
-          <span class="viewer-loading-spinner" aria-hidden="true"></span>
-          <span id="viewer-loading-message">Memuat model 3D…</span>
-          <button type="button" id="btn-retry-model" hidden>Coba lagi</button>
-        </div>
-        <button type="button" id="btn-close" title="Kembali" aria-label="Kembali">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 12H5"></path>
-            <path d="m12 19-7-7 7-7"></path>
+      <nav class="nav-links" id="nav-links" aria-label="Navigasi utama">
+        <a href="#tentang">Tentang</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#cara-pakai">Cara Pakai</a>
+        <a href="#katalog">Katalog</a>
+        <a href="#marker">Marker</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-label="Ganti ke tema terang"
+          title="Ganti ke tema terang"
+          aria-pressed="false">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
           </svg>
         </button>
-        <button type="button" id="btn-fullscreen-viewer" title="Layar penuh model 3D" aria-label="Layar penuh model 3D" aria-pressed="false">
-          <svg id="icon-expand" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <polyline points="9 21 3 21 3 15"></polyline>
-            <line x1="21" y1="3" x2="14" y2="10"></line>
-            <line x1="3" y1="21" x2="10" y2="14"></line>
+
+        <a href="./ar.html" class="btn btn-primary btn-sm nav-cta">
+          <span>Mulai AR</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
           </svg>
-          <svg id="icon-collapse" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-            <polyline points="4 14 10 14 10 20"></polyline>
-            <polyline points="20 10 14 10 14 4"></polyline>
-            <line x1="14" y1="10" x2="21" y2="3"></line>
-            <line x1="3" y1="21" x2="10" y2="14"></line>
+        </a>
+
+        <button
+          type="button"
+          id="menu-toggle"
+          class="icon-btn menu-toggle"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+          aria-controls="nav-links">
+          <svg class="icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
           </svg>
         </button>
-        <div class="viewer-hint">Geser untuk putar 3D • Cubit untuk zoom</div>
       </div>
-      <div class="modal-info">
-        <div class="modal-header">
-          <span class="modal-badge" id="modal-category"></span>
-          <h2 class="modal-title" id="modal-title"></h2>
-          <div class="modal-subtitle" id="modal-subtitle"></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="beranda" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Edukasi Interaktif • WebAR</span>
+          </div>
+          <h1 class="hero-title">
+            Jelajahi <span class="text-gradient">Tata Surya</span> dalam Augmented Reality
+          </h1>
+          <p class="hero-desc">
+            Arahkan kamera ke marker untuk menampilkan Matahari dan delapan planet beranimasi 3D langsung di browser—lengkap dengan rotasi interaktif, zoom, serta fakta astronomi berbahasa Indonesia.
+          </p>
+          <div class="hero-actions">
+            <a href="./ar.html" class="btn btn-primary btn-lg">
+              <span>Mulai Pengalaman AR</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#cara-pakai" class="btn btn-secondary btn-lg">Cara Menggunakan</a>
+          </div>
+          <dl class="hero-stats">
+            <div class="hero-stat">
+              <dt>Benda Langit</dt>
+              <dd>9</dd>
+            </div>
+            <div class="hero-stat">
+              <dt>Mode Tampilan</dt>
+              <dd>AR &amp; 3D</dd>
+            </div>
+            <div class="hero-stat">
+              <dt>Instalasi</dt>
+              <dd>Tanpa App</dd>
+            </div>
+          </dl>
         </div>
-        <p class="modal-desc" id="modal-desc"></p>
-        <div class="stats-grid">
-          <div class="stat-item">
-            <span class="stat-label">Diameter Asli</span>
-            <span class="stat-value" id="stat-diameter"></span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Jarak dari Matahari</span>
-            <span class="stat-value" id="stat-distance"></span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Lama 1 Hari (Rotasi)</span>
-            <span class="stat-value" id="stat-rotation"></span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Lama 1 Tahun (Revolusi)</span>
-            <span class="stat-value" id="stat-orbit"></span>
+
+        <div class="hero-visual reveal" style="--delay: 120ms" aria-label="Ilustrasi animasi orbit Tata Surya">
+          <div class="orrery-stage" id="orrery-stage">
+            <div class="orrery" aria-hidden="true">
+              <div class="orrery-sun"></div>
+
+              <div class="orbit-ring orbit-mercury">
+                <span class="orbit-planet planet-mercury"></span>
+              </div>
+              <div class="orbit-ring orbit-venus">
+                <span class="orbit-planet planet-venus"></span>
+              </div>
+              <div class="orbit-ring orbit-earth">
+                <span class="orbit-planet planet-earth"></span>
+              </div>
+              <div class="orbit-ring orbit-mars">
+                <span class="orbit-planet planet-mars"></span>
+              </div>
+              <div class="orbit-ring orbit-jupiter">
+                <span class="orbit-planet planet-jupiter"></span>
+              </div>
+              <div class="orbit-ring orbit-saturn">
+                <span class="orbit-planet planet-saturn"></span>
+              </div>
+              <div class="orbit-ring orbit-uranus">
+                <span class="orbit-planet planet-uranus"></span>
+              </div>
+              <div class="orbit-ring orbit-neptune">
+                <span class="orbit-planet planet-neptune"></span>
+              </div>
+            </div>
+            <div class="orrery-caption">
+              <span class="caption-dot" aria-hidden="true"></span>
+              <span>Ilustrasi orbit — ukuran &amp; jarak disesuaikan untuk visualisasi</span>
+            </div>
           </div>
         </div>
-        <div class="fun-fact" id="modal-fact"></div>
-        <div class="modal-footnote">
-          Catatan: Ukuran dan jarak pada tampilan AR disesuaikan agar mudah dilihat. Tekstur planet bersumber dari Solar System Scope.
+      </div>
+    </section>
+
+    <section id="tentang" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker kicker-indigo">Tentang Proyek</span>
+          <h2 class="section-title">Belajar astronomi lebih dekat dan intuitif</h2>
+          <p class="section-desc">
+            Dirancang sebagai media visualisasi interaktif berbasis web agar siapa pun dapat memahami susunan Tata Surya secara ringkas, menarik, dan mudah diakses.
+          </p>
         </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide tone-sky reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+            </div>
+            <h3>Informasi Proyek</h3>
+            <p>
+              <strong>AR Tata Surya</strong> adalah aplikasi web statis yang memadukan pelacakan gambar (<em>image tracking</em>) dengan model 3D beranimasi. Pengguna cukup membuka tautan di browser modern untuk melihat Matahari dan delapan planet mengorbit secara langsung di atas marker.
+            </p>
+          </article>
+
+          <article class="bento-card tone-amber reveal" style="--delay: 80ms">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+              </svg>
+            </div>
+            <h3>Tujuan</h3>
+            <p>
+              Membantu pelajar dan pengguna umum mengenal karakter, urutan, serta fakta unik tiap planet melalui eksplorasi visual dua arah, bukan sekadar teks statis.
+            </p>
+          </article>
+
+          <article class="bento-card tone-emerald reveal" style="--delay: 140ms">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"></path>
+              </svg>
+            </div>
+            <h3>Catatan Skala</h3>
+            <p>
+              Ukuran planet, jarak orbit, dan kecepatan animasi sengaja disesuaikan agar objek tetap jelas terlihat dan mudah diketuk—<strong>bukan skala astronomi sebenarnya</strong>.
+            </p>
+          </article>
+
+          <article class="bento-card bento-wide tone-indigo reveal" style="--delay: 200ms">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path>
+                <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path>
+                <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
+              </svg>
+            </div>
+            <h3>Dibangun dengan Teknologi Web Ringan</h3>
+            <p>Tanpa instalasi framework atau proses build—langsung berjalan di browser modern dengan dukungan WebGL dan kamera.</p>
+            <div class="tech-pills">
+              <span class="tech-pill">A-Frame 1.4.2</span>
+              <span class="tech-pill">MindAR 1.2.5</span>
+              <span class="tech-pill">&lt;model-viewer&gt; 3.5.0</span>
+              <span class="tech-pill">HTML • CSS • ES Modules</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="fitur" class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker kicker-sky">Fungsi &amp; Fitur</span>
+          <h2 class="section-title">Semua yang dibutuhkan untuk eksplorasi 3D</h2>
+          <p class="section-desc">
+            Dirancang agar pengalaman AR terasa responsif, informatif, dan nyaman digunakan di ponsel maupun desktop.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card tone-sky reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+                <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                <rect x="7" y="7" width="10" height="10" rx="1.5"></rect>
+              </svg>
+            </div>
+            <h3>Pelacakan Marker AR</h3>
+            <p>MindAR mengenali marker Tata Surya secara real-time, lalu menampilkan latar antariksa dan seluruh orbit planet.</p>
+          </article>
+
+          <article class="feature-card tone-indigo reveal" style="--delay: 60ms">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+            </div>
+            <h3>Putar &amp; Zoom Bebas</h3>
+            <p>Geser layar untuk memutar Tata Surya mengitari Matahari, lalu cubit atau gulir mouse untuk memperbesar dan memperkecil.</p>
+          </article>
+
+          <article class="feature-card tone-amber reveal" style="--delay: 120ms">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"></path>
+                <path d="m12 12 8-4.5"></path>
+                <path d="M12 12v9"></path>
+                <path d="M12 12 4 7.5"></path>
+              </svg>
+            </div>
+            <h3>Penampil Model 3D</h3>
+            <p>Setiap planet memiliki tampilan 3D interaktif terpisah dengan mode layar penuh, indikator progres muat, dan tombol coba lagi.</p>
+          </article>
+
+          <article class="feature-card tone-emerald reveal" style="--delay: 180ms">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+              </svg>
+            </div>
+            <h3>Informasi &amp; Fakta Unik</h3>
+            <p>Menyajikan kategori, deskripsi ringkas, diameter, jarak dari Matahari, lama rotasi, revolusi, dan fakta menarik.</p>
+          </article>
+
+          <article class="feature-card tone-rose reveal" style="--delay: 240ms">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="14" width="18" height="6" rx="3"></rect>
+                <circle cx="8" cy="17" r="1"></circle>
+                <circle cx="12" cy="17" r="1"></circle>
+                <circle cx="16" cy="17" r="1"></circle>
+                <path d="M12 3v7"></path>
+                <path d="m9 7 3 3 3-3"></path>
+              </svg>
+            </div>
+            <h3>Pintasan Tanpa Marker</h3>
+            <p>Bilah pintasan di bagian bawah mode AR memungkinkan pengguna langsung melihat detail planet tanpa harus memindai marker dulu.</p>
+          </article>
+
+          <article class="feature-card tone-sky reveal" style="--delay: 300ms">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="14" height="10" rx="2"></rect>
+                <path d="M8 14v4"></path>
+                <path d="M5 18h6"></path>
+                <rect x="17" y="9" width="5" height="9" rx="1.2"></rect>
+              </svg>
+            </div>
+            <h3>Responsif &amp; Dual Tema</h3>
+            <p>Nyaman diakses di layar ponsel maupun desktop, dengan pilihan tema terang dan gelap yang menyesuaikan preferensi mata Anda.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cara-pakai" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker kicker-emerald">Panduan Singkat</span>
+          <h2 class="section-title">Cara menggunakan AR Tata Surya</h2>
+          <p class="section-desc">
+            Empat langkah sederhana untuk mulai mengeksplorasi seluruh sistem Tata Surya di perangkat Anda.
+          </p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card reveal">
+            <span class="step-num">01</span>
+            <h3>Siapkan Marker</h3>
+            <p>Cetak gambar <strong>Marker Tata Surya</strong> di bagian bawah halaman ini, atau tampilkan di layar perangkat kedua dengan kecerahan cukup.</p>
+          </li>
+          <li class="step-card reveal" style="--delay: 80ms">
+            <span class="step-num">02</span>
+            <h3>Buka Mode AR</h3>
+            <p>Klik tombol <strong>Mulai AR</strong> lalu izinkan akses kamera pada browser. Pastikan halaman dibuka melalui <code>HTTPS</code> atau <code>localhost</code>.</p>
+          </li>
+          <li class="step-card reveal" style="--delay: 160ms">
+            <span class="step-num">03</span>
+            <h3>Arahkan ke Marker</h3>
+            <p>Posisikan marker secara utuh di depan kamera dengan pencahayaan merata hingga status HUD berubah menjadi <em>Marker terdeteksi</em>.</p>
+          </li>
+          <li class="step-card reveal" style="--delay: 240ms">
+            <span class="step-num">04</span>
+            <h3>Eksplorasi Planet</h3>
+            <p>Geser untuk memutar, cubit atau scroll untuk zoom, lalu ketuk planet atau pilih namanya di bilah bawah untuk melihat model 3D dan faktanya.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="katalog" class="section section-alt">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <span class="section-kicker kicker-amber">Katalog Edukatif</span>
+            <h2 class="section-title">Kenali 9 benda langit</h2>
+            <p class="section-desc">
+              Pilih kartu untuk membaca ringkasan cepat, lalu lanjutkan ke penampil 3D di Mode AR.
+            </p>
+          </div>
+          <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter kategori benda langit">
+            <button type="button" class="filter-chip active" data-filter="all">Semua</button>
+            <button type="button" class="filter-chip" data-filter="bintang">Bintang</button>
+            <button type="button" class="filter-chip" data-filter="terestrial">Terestrial</button>
+            <button type="button" class="filter-chip" data-filter="gas">Raksasa Gas</button>
+            <button type="button" class="filter-chip" data-filter="es">Raksasa Es</button>
+          </div>
+        </div>
+
+        <div class="planet-grid" id="planet-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="marker" class="section">
+      <div class="container">
+        <div class="marker-panel reveal">
+          <div class="marker-media">
+            <button type="button" class="marker-preview-btn" id="btn-zoom-marker" aria-label="Perbesar pratinjau marker">
+              <img src="./Marker/marker.png" alt="Gambar marker AR Tata Surya" loading="lazy">
+              <span class="marker-zoom-badge">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                  <path d="M11 8v6"></path>
+                  <path d="M8 11h6"></path>
+                </svg>
+                <span>Perbesar</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="marker-content">
+            <span class="section-kicker kicker-rose">Marker Pelacakan</span>
+            <h2 class="section-title">Siapkan marker untuk memulai</h2>
+            <p class="section-desc">
+              Aplikasi menggunakan gambar ini sebagai target pelacakan MindAR. Anda bisa mengunduh dan mencetaknya di kertas putih atau memindainya langsung dari layar lain.
+            </p>
+            <ul class="tip-list">
+              <li>Pastikan seluruh sudut marker masuk ke dalam bingkai kamera.</li>
+              <li>Gunakan pencahayaan cukup dan hindari pantulan cahaya di permukaan kertas/layar.</li>
+              <li>Tahan perangkat stabil selama beberapa saat hingga model 3D muncul.</li>
+            </ul>
+            <div class="marker-actions">
+              <a href="./Marker/marker.png" download="marker-tata-surya.png" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Unduh Marker (PNG)</span>
+              </a>
+              <a href="./ar.html" class="btn btn-secondary">Buka Mode AR</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container">
+        <div class="cta-card reveal">
+          <div>
+            <h2>Siap menjelajahi Tata Surya?</h2>
+            <p>Mulai pengalaman WebAR sekarang langsung dari browser Anda tanpa perlu mengunduh aplikasi.</p>
+          </div>
+          <a href="./ar.html" class="btn btn-primary btn-lg">
+            <span>Masuk ke Mode AR</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>AR Tata Surya</strong>
+        <p>Visualisasi Tata Surya interaktif berbasis WebAR dengan model 3D beranimasi. Tekstur planet bersumber dari <strong>Solar System Scope</strong>.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#tentang">Tentang</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#cara-pakai">Cara Pakai</a>
+        <a href="#katalog">Katalog</a>
+        <a href="./ar.html">Mode AR</a>
+      </div>
+      <p class="footer-copy">Kode berlisensi MIT. Akses kamera memerlukan browser modern &amp; koneksi internet untuk memuat pustaka CDN.</p>
+    </div>
+  </footer>
+
+  <!-- Modal ringkasan planet -->
+  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" hidden>
+    <div class="info-modal-card">
+      <button type="button" id="info-modal-close" class="modal-close-btn" aria-label="Tutup ringkasan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+      <div class="info-modal-hero">
+        <div class="info-modal-orb-wrap" aria-hidden="true">
+          <div class="planet-orb orb-lg" id="info-modal-orb"></div>
+        </div>
+        <div>
+          <span class="modal-badge" id="info-modal-category"></span>
+          <h3 id="info-modal-title"></h3>
+          <p class="info-modal-subtitle" id="info-modal-subtitle"></p>
+        </div>
+      </div>
+      <p class="info-modal-desc" id="info-modal-desc"></p>
+      <div class="info-stats-grid">
+        <div class="info-stat">
+          <span>Diameter Asli</span>
+          <strong id="info-stat-diameter"></strong>
+        </div>
+        <div class="info-stat">
+          <span>Jarak dari Matahari</span>
+          <strong id="info-stat-distance"></strong>
+        </div>
+        <div class="info-stat">
+          <span>Lama 1 Hari (Rotasi)</span>
+          <strong id="info-stat-rotation"></strong>
+        </div>
+        <div class="info-stat">
+          <span>Lama 1 Tahun (Revolusi)</span>
+          <strong id="info-stat-orbit"></strong>
+        </div>
+      </div>
+      <div class="info-fun-fact" id="info-modal-fact"></div>
+      <div class="info-modal-footer">
+        <a id="info-modal-ar-link" href="./ar.html" class="btn btn-primary">
+          <span>Lihat Model 3D di Mode AR</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
       </div>
     </div>
   </div>
-  <a-scene
-    mindar-image="imageTargetSrc: ./Marker/targets.mind;"
-    cursor="rayOrigin: mouse; fuse: false"
-    raycaster="objects: .planet-hitbox; far: 100000"
-    color-space="sRGB"
-    renderer="colorManagement: true, physicallyCorrectLights"
-    vr-mode-ui="enabled: false"
-    device-orientation-permission-ui="enabled: false">
 
-    <a-assets>
-      <a-asset-item id="m-sun" src="./Models/Sun/sun.glb"></a-asset-item>
-      <a-asset-item id="m-mercury" src="./Models/Mercury/mercury.glb"></a-asset-item>
-      <a-asset-item id="m-venus" src="./Models/Venus/venus.glb"></a-asset-item>
-      <a-asset-item id="m-earth" src="./Models/Earth/earth.glb"></a-asset-item>
-      <a-asset-item id="m-mars" src="./Models/Mars/mars.glb"></a-asset-item>
-      <a-asset-item id="m-jupiter" src="./Models/Jupiter/jupiter.glb"></a-asset-item>
-      <a-asset-item id="m-saturn" src="./Models/Saturn/saturn.glb"></a-asset-item>
-      <a-asset-item id="m-uranus" src="./Models/Uranus/uranus.glb"></a-asset-item>
-      <a-asset-item id="m-neptune" src="./Models/Neptune/neptune.glb"></a-asset-item>
-    </a-assets>
+  <!-- Lightbox marker -->
+  <div id="marker-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Pratinjau penuh marker AR" hidden>
+    <div class="marker-lightbox-card">
+      <button type="button" id="marker-modal-close" class="modal-close-btn" aria-label="Tutup pratinjau marker">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+      <img src="./Marker/marker.png" alt="Pratinjau penuh gambar marker AR Tata Surya">
+      <p>Pindai gambar ini dari layar atau cetak pada kertas putih tanpa terpotong.</p>
+    </div>
+  </div>
 
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
-    <a-entity light="type: ambient; intensity: 1"></a-entity>
-    <a-entity light="type: directional; intensity: 1.5" position="1 2 3"></a-entity>
-
-    <a-entity id="marker-target" mindar-image-target="targetIndex: 0">
-      <a-entity id="sistem" position="0 0 0.15" rotation="30 0 0">
-        <!-- Referensi durasi rotasi awal (1x): sun=20000, mercury=14000, venus=15000, earth=8000, mars=8500, jupiter=4500, saturn=5500, uranus=7000, neptune=7500 -->
-
-        <a-entity id="sun" gltf-model="#m-sun" scale="0.0078 0.0078 0.0078"
-          animation="property: rotation; to: 0 360 0; dur: 13333; easing: linear; loop: true"></a-entity>
-
-        <!-- Garis orbit -->
-        <a-ring radius-inner="0.208" radius-outer="0.212" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
-        <a-ring radius-inner="0.298" radius-outer="0.302" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
-        <a-ring radius-inner="0.398" radius-outer="0.402" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
-        <a-ring radius-inner="0.488" radius-outer="0.492" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
-        <a-ring radius-inner="0.628" radius-outer="0.632" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
-        <a-ring radius-inner="0.868" radius-outer="0.872" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
-        <a-ring radius-inner="1.068" radius-outer="1.072" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
-        <a-ring radius-inner="1.188" radius-outer="1.192" segments-theta="96" rotation="-90 0 0" material="shader: flat; color: #bae6fd; opacity: 0.55; transparent: true; depthWrite: false; side: double"></a-ring>
-
-        <a-entity
-          animation="property: rotation; from: 0 25 0; to: 0 385 0; dur: 18000; easing: linear; loop: true">
-          <a-entity id="mercury" gltf-model="#m-mercury" position="0.21 0 0" scale="0.0684 0.0684 0.0684"
-            animation="property: rotation; to: 0 360 0; dur: 9333; easing: linear; loop: true"></a-entity>
-        </a-entity>
-        <a-entity
-          animation="property: rotation; from: 0 135 0; to: 0 495 0; dur: 26000; easing: linear; loop: true">
-          <a-entity id="venus" gltf-model="#m-venus" position="0.30 0 0" scale="0.0347 0.0347 0.0347"
-            animation="property: rotation; to: 0 -360 0; dur: 10000; easing: linear; loop: true"></a-entity>
-        </a-entity>
-        <a-entity
-          animation="property: rotation; from: 0 230 0; to: 0 590 0; dur: 36000; easing: linear; loop: true">
-          <a-entity id="earth" gltf-model="#m-earth" position="0.40 0 0" scale="0.035 0.035 0.035"
-            animation="property: rotation; to: 0 360 0; dur: 5333; easing: linear; loop: true"></a-entity>
-        </a-entity>
-        <a-entity
-          animation="property: rotation; from: 0 320 0; to: 0 680 0; dur: 48000; easing: linear; loop: true">
-          <a-entity id="mars" gltf-model="#m-mars" position="0.49 0 0" scale="0.0547 0.0547 0.0547"
-            animation="property: rotation; to: 0 360 0; dur: 5667; easing: linear; loop: true"></a-entity>
-        </a-entity>
-        <a-entity
-          animation="property: rotation; from: 0 70 0; to: 0 430 0; dur: 68000; easing: linear; loop: true">
-          <a-entity id="jupiter" gltf-model="#m-jupiter" position="0.63 0 0" scale="0.006 0.006 0.006"
-            animation="property: rotation; to: 0 360 0; dur: 3000; easing: linear; loop: true"></a-entity>
-        </a-entity>
-        <a-entity
-          animation="property: rotation; from: 0 195 0; to: 0 555 0; dur: 90000; easing: linear; loop: true">
-          <a-entity id="saturn" gltf-model="#m-saturn" position="0.87 0 0" scale="0.0066 0.0066 0.0066"
-            animation="property: rotation; to: 0 360 0; dur: 3667; easing: linear; loop: true"></a-entity>
-        </a-entity>
-        <a-entity
-          animation="property: rotation; from: 0 305 0; to: 0 665 0; dur: 115000; easing: linear; loop: true">
-          <a-entity id="uranus" gltf-model="#m-uranus" position="1.07 0 0" scale="0.01 0.01 0.01"
-            animation="property: rotation; to: 0 -360 0; dur: 4667; easing: linear; loop: true"></a-entity>
-        </a-entity>
-        <a-entity
-          animation="property: rotation; from: 0 110 0; to: 0 470 0; dur: 140000; easing: linear; loop: true">
-          <a-entity id="neptune" gltf-model="#m-neptune" position="1.19 0 0" scale="0.0101 0.0101 0.0101"
-            animation="property: rotation; to: 0 360 0; dur: 5000; easing: linear; loop: true"></a-entity>
-        </a-entity>
-
-      </a-entity>
-    </a-entity>
-  </a-scene>
-
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/landing.js"></script>
 </body>
 </html>

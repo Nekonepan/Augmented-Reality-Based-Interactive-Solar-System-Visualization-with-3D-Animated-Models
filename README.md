@@ -31,25 +31,28 @@ Selecting a planet opens an information panel containing a second interactive vi
 
 ## Features
 
-- Image-marker tracking through MindAR.
+- Dual-theme minimalist landing page (`index.html`) with dark/light mode toggle, animated solar system orrery, project overview, usage guide, filterable planet catalog, and downloadable/zoomable marker preview.
+- Image-marker tracking through MindAR (`ar.html`).
 - A-Frame scene containing the Sun and eight orbiting planets.
 - Animated rotation for celestial bodies and animated planetary orbits.
+- Drag-to-rotate and pinch/wheel zoom around the Sun pivot in AR mode.
 - Planet selection through scene hitboxes or the shortcut bar.
 - Information panel with category, description, diameter, distance, rotation, orbital period, and a fun fact.
-- Interactive model preview with drag-to-rotate and pinch-to-zoom controls.
-- HUD status that responds when the marker is found or lost.
+- Interactive model preview with drag-to-rotate, pinch-to-zoom, fullscreen toggle, and loading/error retry states.
+- HUD status that responds when the camera is ready, unavailable, or when the marker is found or lost.
 - Responsive layout for desktop and mobile screens.
 - No framework, package manager, or compilation step required.
 
 ## How it works
 
-1. The browser loads A-Frame, MindAR, and `<model-viewer>` from their CDNs.
-2. MindAR uses `Marker/targets.mind` to track the image target at index `0`.
-3. When the target is detected, the A-Frame scene displays the solar system and the HUD updates. Losing the target resets the status and background overlay.
-4. `js/main.js` creates a selectable hitbox and highlight for each matching planet entity, and builds the shortcut buttons from the planet data.
-5. Selecting a planet fills the information panel and loads its GLB model into `<model-viewer>`.
+1. Opening the site loads `index.html`, a lightweight landing page that explains the project, displays the marker preview, and renders a filterable catalog from `js/planet-data.js` without requesting camera permission.
+2. Selecting **Mulai AR** (or a planet's **Lihat Model 3D di Mode AR** link, which passes `?planet=<id>`) navigates to `ar.html`.
+3. `ar.html` loads A-Frame, MindAR, and `<model-viewer>` from their CDNs and tracks `Marker/targets.mind` at target index `0`.
+4. When the target is detected, the A-Frame scene displays the solar system and the HUD updates. Losing the target resets the status and background overlay.
+5. `js/main.js` creates a selectable hitbox and highlight for each matching planet entity, and builds the shortcut buttons from the planet data.
+6. Selecting a planet fills the information panel and loads its GLB model into `<model-viewer>`.
 
-The static scene layout and entity animations are authored in `index.html`. Planet descriptions and paths are stored separately from the interaction code.
+The static scene layout and entity animations are authored in `ar.html`. Planet descriptions and paths are stored separately from the interaction code.
 
 ## Technology stack
 
@@ -90,11 +93,13 @@ To test on a phone, serve the site over HTTPS at an address the phone can reach.
 
 ## Using the application
 
-1. Open the site and grant camera permission.
-2. Hold the marker in view until the AR scene appears.
-3. Select a celestial body by tapping its model or choosing its name in the bottom shortcut bar.
-4. Read its information in the panel. Drag the model to rotate it and use a pinch gesture to zoom.
-5. Close the panel using **Kembali**, by tapping outside it, or by pressing `Escape`.
+1. Open the site (`index.html`) to review the overview, usage steps, planet catalog, and marker preview. Use the sun/moon icon in the navbar to switch between dark and light themes.
+2. Optionally click any planet card on the landing page to read a quick summary, or download/zoom the marker image from the **Marker** section.
+3. Click **Mulai AR** to open `ar.html` and grant camera permission.
+4. Hold the marker in view until the AR scene appears.
+5. Drag to rotate the solar system, pinch or scroll to zoom, and select a celestial body by tapping its model or choosing its name in the bottom shortcut bar.
+6. Read its information in the panel. Drag the model to rotate it, pinch to zoom, or toggle fullscreen mode.
+7. Close the panel using **Kembali**, by tapping outside it, or by pressing `Escape` (exits fullscreen first, then closes the modal). Use **Beranda** in the top-left corner to return to the landing page.
 
 The shortcut bar is available independently of marker detection, so it can also be used to browse the information panels without first finding the marker.
 
@@ -103,9 +108,12 @@ The shortcut bar is available independently of marker detection, so it can also 
 ```text
 .
 ├── index.html
+├── ar.html
 ├── css/
+│   ├── landing.css
 │   └── style.css
 ├── js/
+│   ├── landing.js
 │   ├── main.js
 │   └── planet-data.js
 ├── Marker/
@@ -132,10 +140,13 @@ The shortcut bar is available independently of marker detection, so it can also 
 
 ### Application files
 
-- **`index.html`** — page markup, HUD, planet bar and information panel, A-Frame assets, and the 3D scene.
-- **`css/style.css`** — application layout, modal, controls, and responsive styles.
+- **`index.html`** — dual-theme landing page / dashboard with project overview, features, usage guide, catalog, marker preview, and quick-info modals.
+- **`ar.html`** — AR page markup, HUD, back-to-home link, planet bar and information panel, A-Frame assets, and the 3D scene.
+- **`css/landing.css`** — landing page design tokens (dark/light themes), animations, layout, catalog cards, modals, and responsive styles.
+- **`css/style.css`** — AR application layout, modal, controls, and responsive styles.
 - **`js/planet-data.js`** — the `PLANETS` array containing IDs, localized names, categories, model paths, hitbox radii, descriptions, statistics, and facts.
-- **`js/main.js`** — generates shortcut buttons and hitboxes, manages highlights and the information panel, and listens for MindAR target events.
+- **`js/landing.js`** — landing page theme persistence, navigation menu, scroll reveal/progress, catalog filtering, and quick-info / marker modals.
+- **`js/main.js`** — generates shortcut buttons and hitboxes, handles drag/pinch/wheel controls, manages highlights and the information panel, supports `?planet=<id>`, and listens for MindAR target events.
 
 ### Asset directories
 
@@ -169,7 +180,7 @@ The statistics and explanatory text are educational reference values displayed b
 To add a new body, update both its scene entity and its data:
 
 1. Put its GLB file in `Models/<BodyName>/<file-name>.glb`.
-2. Register the model under `<a-assets>` in `index.html`, using a unique asset ID such as `m-<id>`.
+2. Register the model under `<a-assets>` in `ar.html`, using a unique asset ID such as `m-<id>`.
 3. Add its A-Frame entity to the scene. The entity's `id` must match the body's `id` in `PLANETS`; define its model reference, position, scale, orbit, and animations.
 4. Add a data object to `PLANETS` in `js/planet-data.js`. Include the name, category, model path, hitbox radius, description, statistics, and fact.
 5. Check every path and capitalization. The shortcut and hitbox are generated from `PLANETS`, but the visible model and orbit still need to be defined in the A-Frame scene.

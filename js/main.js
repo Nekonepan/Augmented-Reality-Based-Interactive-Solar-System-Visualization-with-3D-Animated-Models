@@ -309,6 +309,11 @@ function setupPlanetHitboxes() {
 
 setupShortcutBar();
 
+const requestedPlanet = new URLSearchParams(window.location.search).get('planet');
+if (requestedPlanet && PLANETS.some((p) => p.id === requestedPlanet)) {
+  openPlanetModal(requestedPlanet);
+}
+
 btnClose.addEventListener('click', closePlanetModal);
 btnFullscreenViewer.addEventListener('click', () => {
   setViewerFullscreen(!planetModal.classList.contains('fullscreen'));
