@@ -194,8 +194,8 @@ function setViewerFullscreen(enabled) {
   btnFullscreenViewer.setAttribute('aria-pressed', String(enabled));
   btnFullscreenViewer.setAttribute('aria-label', label);
   btnFullscreenViewer.setAttribute('title', label);
-  iconExpand.hidden = enabled;
-  iconCollapse.hidden = !enabled;
+  iconExpand.toggleAttribute('hidden', enabled);
+  iconCollapse.toggleAttribute('hidden', !enabled);
 }
 
 function setViewerLoadState(state, message, canRetry = false) {

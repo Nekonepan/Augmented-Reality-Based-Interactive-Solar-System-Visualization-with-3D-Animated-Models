@@ -188,7 +188,9 @@ a-scene canvas { touch-action: none; }
   text-align: center;
   backdrop-filter: blur(8px);
 }
-.viewer-loading-status[hidden] {
+.viewer-loading-status[hidden],
+#btn-retry-model[hidden],
+#btn-fullscreen-viewer svg[hidden] {
   display: none;
 }
 .viewer-loading-spinner {
@@ -257,6 +259,7 @@ a-scene canvas { touch-action: none; }
   height: 100vh;
   height: 100dvh;
   grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr);
   border-radius: 0;
   border: none;
   box-shadow: none;

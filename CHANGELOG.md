@@ -23,6 +23,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Repositioned modal controls to the viewer corners (fullscreen toggle at top-left, back button at top-right) and hid the back button while in fullscreen mode.
 - Made the planet information panel (`.modal-info`) independently scrollable and fixed `<model-viewer>` sizing in fullscreen mode.
 
+### Fixed
+
+- Restored `#btn-fullscreen-viewer svg[hidden] { display: none; }` (and `toggleAttribute('hidden', ...)` on the SVG icons) so expand and collapse icons do not render simultaneously.
+- Restored `grid-template-rows: minmax(0, 1fr);` on `#planet-modal.fullscreen .modal-card` so the 3D viewer fills the entire mobile screen in fullscreen mode instead of staying clipped at `210px`.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
